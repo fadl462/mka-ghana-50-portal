@@ -1,0 +1,19 @@
+/* Add inside public/judges.js.
+   1) Near the existing msg(...) helper, add:
+*/
+const setReviewerIdentity = (name, email) => {
+  const el = document.querySelector('#reviewerIdentity');
+  if (el) el.textContent = name || email || 'Reviewer';
+};
+
+/*
+   2) In the successful login handler, immediately after assigning reviewerId,
+      add:
+*/
+setReviewerIdentity(d.user?.name, d.user?.email);
+
+/*
+   3) In restoreReviewerSession(), after assigning reviewerId from renewed.user,
+      add:
+*/
+setReviewerIdentity(renewed.user?.name, renewed.user?.email);

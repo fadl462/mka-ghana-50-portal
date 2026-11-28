@@ -1,0 +1,36 @@
+/* MKA Ghana 50th Anniversary — Reviewer UI polish
+   Load after /styles.css, or append this file to the end of public/styles.css. */
+
+.reviewer-site-header{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.reviewer-nav{display:flex;align-items:center;gap:12px;padding:7px 8px 7px 15px;border:1px solid #dce6ef;border-radius:999px;background:#f7f9fc;box-shadow:0 3px 12px rgba(18,59,102,.05)}
+.reviewer-nav #reviewerIdentity{display:flex;align-items:center;gap:8px;color:#294d6d;font:600 12px/1.2 Manrope,sans-serif;white-space:nowrap}
+.reviewer-nav #reviewerIdentity:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#36a477;box-shadow:0 0 0 3px #e3f3eb}
+.reviewer-nav #judgeLogout{min-height:34px;padding:8px 16px;border:1px solid #d5e0ea;border-radius:999px;background:#fff;color:#234765;font:700 10px/1 Manrope,sans-serif;transition:background .15s,border-color .15s,color .15s}
+.reviewer-nav #judgeLogout:hover{background:#123b66;border-color:#123b66;color:#fff}
+
+.reviewer-public-toolbar{padding:18px 20px 16px;margin:0 0 22px;border:1px solid #e1e8f0;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(22,53,82,.035)}
+.reviewer-toolbar-row{gap:16px}
+.reviewer-toolbar-row:first-child{justify-content:space-between}
+.reviewer-filter-chips{gap:8px}
+.reviewer-filter-chip{height:32px;padding:0 14px;border-color:#d6e0e9;background:#fff;color:#536b81;font:600 11px/1 Manrope,sans-serif;transition:all .15s ease}
+.reviewer-filter-chip:hover{border-color:#9eb6cc;background:#f7fafd;color:#174c78}
+.reviewer-filter-chip.is-active{border-color:#b9d0e4;background:#eaf3fa;color:#174f7d;box-shadow:inset 0 0 0 1px rgba(23,79,125,.04)}
+.reviewer-toolbar-search{flex:0 1 390px;height:38px;border-color:#d8e2eb;border-radius:9px;background:#fbfcfe;font-size:12px}
+.reviewer-toolbar-search:focus{background:#fff}
+.reviewer-toolbar-bottom{margin-top:14px;padding-top:12px;border-top:1px solid #edf1f5}
+.reviewer-toolbar-bottom p{color:#657b90;font:500 11px/1.4 Manrope,sans-serif}
+.reviewer-toolbar-bottom select{height:34px;min-width:132px;border:1px solid #d8e2eb;border-radius:8px;padding-left:11px;background-color:#fff;color:#385670;font:600 11px Manrope,sans-serif}
+
+@media(max-width:760px){
+ .reviewer-site-header{align-items:flex-start}
+ .reviewer-nav{gap:8px;padding:6px 7px 6px 10px}
+ .reviewer-nav #reviewerIdentity{font-size:10px}
+ .reviewer-public-toolbar{padding:14px;margin-bottom:18px}
+ .reviewer-toolbar-row:first-child{align-items:stretch}
+ .reviewer-toolbar-search{flex-basis:100%;max-width:none}
+}
+@media(max-width:480px){
+ .reviewer-site-header{flex-wrap:wrap}
+ .reviewer-nav{margin-left:auto}
+ .reviewer-nav #reviewerIdentity{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+}
