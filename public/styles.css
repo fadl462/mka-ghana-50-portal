@@ -499,3 +499,82 @@ img{max-width:100%}
 .team-revision-history strong{font-size:10px;color:#80570f}
 .team-revision-history small{font-size:9px;color:#8a795e}
 .team-revision-history p{margin:0;font-size:11px;line-height:1.55;color:#70551f;white-space:pre-wrap}
+
+
+/* Reviewer Room — public Entries gallery pattern with a private review dialog */
+.reviewer-gallery-page{background:#f7faff;min-height:100vh}
+.reviewer-site-header{display:flex;justify-content:space-between;align-items:center}
+.reviewer-nav{display:flex;align-items:center;gap:14px;color:#42617d;font-size:12px;font-weight:700}
+.reviewer-nav .btn{padding:8px 14px}
+.reviewer-gallery{min-height:70vh}
+.reviewer-gallery-notice{margin:20px auto 0;max-width:1180px;border:1px solid #cfe1f2;background:#eef7ff;color:#245a85}
+.reviewer-gallery-toolbar{align-items:flex-end}
+.reviewer-gallery-toolbar h1{margin:0 0 6px;font-size:27px;color:#123b66}
+.reviewer-gallery-toolbar p{margin:0;color:#748ba2;font-size:12px}
+.reviewer-gallery-toolbar .gallery-controls{display:flex;gap:9px;flex-wrap:wrap}
+.reviewer-gallery-toolbar .gallery-controls input{min-width:220px}
+.reviewer-gallery-toolbar .gallery-controls select{min-width:160px}
+.reviewer-gallery-grid{padding-bottom:60px}
+.reviewer-entry-card{overflow:hidden}
+.reviewer-entry-card .gallery-image{aspect-ratio:1/1;background:#f0f5fa}
+.reviewer-entry-card .gallery-image img{width:100%;height:100%;object-fit:contain}
+.reviewer-entry-card .gallery-card-body{padding:15px 16px 17px}
+.reviewer-entry-card .gallery-contestant{font-size:16px;margin:0 0 4px;color:#173f65}
+.reviewer-card-reference{margin:0 0 12px;color:#8194a7;font-size:10px}
+.reviewer-card-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 13px;color:#8194a7;font-size:10px}
+.reviewer-done,.reviewer-pending{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-weight:800}
+.reviewer-done{background:#e8f6ef;color:#24734d}
+.reviewer-pending{background:#fff5df;color:#93610d}
+.reviewer-open-button{width:100%;justify-content:center}
+.reviewer-dialog{max-width:920px;width:min(920px,calc(100vw - 24px));max-height:94vh;overflow:auto;padding:24px;border:0;border-radius:18px;box-shadow:0 24px 80px rgba(12,39,68,.28)}
+.reviewer-dialog::backdrop{background:rgba(8,30,52,.68);backdrop-filter:blur(4px)}
+.reviewer-dialog .dialog-artwork-stage{max-height:440px}
+.reviewer-dialog .dialog-art{max-height:440px}
+.reviewer-dialog .dialog-art img{max-height:440px;object-fit:contain}
+.reviewer-dialog .dialog-copy{padding:16px 4px}
+.reviewer-dialog-status{font-size:10px;font-weight:800;color:#246a9e}
+.reviewer-dialog-content{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.reviewer-shared-box,.reviewer-modal-form,.reviewer-contestant-feedback{min-width:0;padding:16px;border:1px solid #dfebf5;border-radius:13px;background:#f8fbff}
+.reviewer-modal-heading{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:13px}
+.reviewer-modal-heading .eyebrow{margin:0 0 5px;font-size:9px}
+.reviewer-modal-heading h3{margin:0 0 4px;color:#153f65;font-size:16px}
+.reviewer-modal-heading p{margin:0;color:#758ba0;font-size:10px;line-height:1.5}
+.reviewer-shared-list{display:grid;gap:9px;max-height:420px;overflow:auto}
+.reviewer-shared-item{padding:11px;border:1px solid #e2ebf3;border-radius:10px;background:#fff}
+.reviewer-shared-top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11px;color:#244e73}
+.reviewer-shared-top>b{font-size:17px;color:#0879b9}
+.reviewer-shared-top small{font-size:9px;color:#8193a4}
+.reviewer-shared-scores{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px}
+.reviewer-shared-scores span{padding:5px 7px;border-radius:6px;background:#f3f7fb;color:#71869a;font-size:9px}
+.reviewer-shared-scores b{color:#214d74}
+.reviewer-shared-note,.reviewer-shared-reason{margin:8px 0 0;padding:8px;border-radius:7px;background:#f5f8fc;color:#526d84;font-size:10px;line-height:1.55;white-space:pre-wrap}
+.reviewer-shared-reason{background:#fff8e9;color:#855b15}
+.reviewer-no-shared{font-size:11px;color:#8093a5;line-height:1.6}
+.reviewer-history{margin-top:10px;font-size:10px;color:#607a92}
+.reviewer-history summary{cursor:pointer;font-weight:800}
+.reviewer-history p{padding:8px;border-radius:7px;background:#fff8e9;line-height:1.5}
+.reviewer-modal-form{background:#fff}
+.reviewer-modal-scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reviewer-modal-scores label{display:grid;grid-template-columns:1fr auto;gap:5px;padding:9px;border:1px solid #e3ebf3;border-radius:9px;color:#315a7d;font-size:10px;font-weight:800}
+.reviewer-modal-scores label small{color:#8296a9;font-size:9px}
+.reviewer-modal-scores input{grid-column:1/-1;width:100%;min-width:0;padding:8px;border:1px solid #d7e4ef;border-radius:7px;font-size:12px}
+.reviewer-modal-label{display:grid;gap:6px;margin-top:12px;color:#315a7d;font-size:10px;font-weight:800}
+.reviewer-modal-label textarea,.reviewer-contestant-feedback textarea,.reviewer-modal-label label textarea{width:100%;padding:9px;border:1px solid #d7e4ef;border-radius:8px;font:inherit;font-size:11px;line-height:1.5;resize:vertical}
+.reviewer-modal-label small{font-size:9px;font-weight:500;color:#8295a7}
+.reviewer-save-score{width:100%;margin-top:12px;justify-content:center}
+#reviewSaveMsg,#contestantFeedbackMsg{display:block;min-height:16px;margin-top:8px;font-size:10px;color:#24734d}
+#reviewSaveMsg.error,#contestantFeedbackMsg.error{color:#b42318}
+.reviewer-contestant-feedback{grid-column:1/-1;background:#f7fbff}
+.reviewer-feedback-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px}
+.reviewer-feedback-footer span{font-size:10px;color:#758ba0}
+.reviewer-feedback-footer button{white-space:nowrap}
+@media(max-width:760px){
+ .reviewer-gallery-toolbar{align-items:stretch;flex-direction:column}
+ .reviewer-gallery-toolbar .gallery-controls{display:grid;grid-template-columns:1fr 1fr}
+ .reviewer-gallery-toolbar .gallery-controls input{grid-column:1/-1;min-width:0}
+ .reviewer-dialog{padding:16px}
+ .reviewer-dialog-content{grid-template-columns:1fr}
+ .reviewer-contestant-feedback{grid-column:auto}
+ .reviewer-nav{gap:7px}
+ .reviewer-nav>span{display:none}
+}

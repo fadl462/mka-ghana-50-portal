@@ -176,3 +176,13 @@ Reviewer access is administrator-controlled. Public reviewer registration is dis
 - Revision reasons and prior scores/notes are retained in `reviewer_assessment_revisions` and displayed to authorised reviewers only. They are not exposed through public entry or contestant tracking APIs.
 - Reviewer notes are separate from contestant-facing feedback. The reviewer notes are shared within the reviewer team and are not published to contestants.
 - Apply migration `0010_reviewer_shared_assessments.sql` to the production D1 database before deploying the updated Worker.
+
+
+## Reviewer Room — gallery-first simplification
+- The authenticated Reviewer Room now uses the public Entries gallery pattern: artwork cards, search, review-status filter and a review detail dialog.
+- Reviewers can see all live submissions without individual assignments.
+- The detail dialog keeps team ratings and confidential reviewer notes separate from contestant-facing feedback.
+- Reviewers can submit/update the five weighted criteria and publish a separate constructive comment to the contestant.
+- Updating an existing rating requires a reason; prior score, note and revision reason remain in the reviewer-only history.
+- The private artwork route and reviewer APIs remain authenticated. Public gallery and contestant tracking APIs do not expose reviewer-only notes or revision reasons.
+- No new database migration is required beyond migration `0010_reviewer_shared_assessments.sql` from Stage 7.
