@@ -1,0 +1,146 @@
+/* Reviewer room UI correction — append after styles.css */
+
+/* Keep the reviewer identity and sign-out control separated and aligned. */
+header.reviewer-site-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  min-width: 0;
+}
+header.reviewer-site-header .reviewer-nav,
+header.reviewer-site-header #reviewerNav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 14px !important;
+  min-width: max-content;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#reviewerIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+  color: #294d6d;
+  font: 600 12px/1.2 Manrope, sans-serif;
+}
+#reviewerIdentity::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #36a477;
+}
+#judgeLogout {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 88px;
+  min-height: 36px;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 1px solid #d5e0ea !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #234765 !important;
+  font: 700 11px/1 Manrope, sans-serif !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#judgeLogout:hover {
+  border-color: #123b66 !important;
+  background: #123b66 !important;
+  color: #fff !important;
+}
+
+/* Remove the white panel behind the filter controls. Keep controls readable. */
+.reviewer-public-toolbar {
+  margin: 0 0 22px !important;
+  padding: 8px 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.reviewer-toolbar-row {
+  gap: 14px;
+}
+.reviewer-toolbar-row:first-child {
+  align-items: center;
+}
+.reviewer-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reviewer-filter-chip {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid #d6e0e9;
+  border-radius: 999px;
+  background: #fff;
+  color: #536b81;
+  font: 600 11px/1 Manrope, sans-serif;
+}
+.reviewer-filter-chip.is-active {
+  border-color: #b9d0e4;
+  background: #eaf3fa;
+  color: #174f7d;
+}
+.reviewer-toolbar-search {
+  min-width: 180px;
+  height: 38px;
+  border: 1px solid #d8e2eb;
+  border-radius: 999px;
+  background: #fff;
+}
+.reviewer-toolbar-bottom {
+  margin-top: 12px;
+}
+.reviewer-toolbar-bottom p {
+  color: #657b90;
+  font: 500 11px/1.4 Manrope, sans-serif;
+}
+.reviewer-toolbar-bottom select {
+  min-width: 132px;
+  height: 36px;
+  border: 1px solid #d8e2eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #385670;
+  font: 600 11px Manrope, sans-serif;
+}
+
+@media (max-width: 760px) {
+  header.reviewer-site-header {
+    flex-wrap: wrap;
+    gap: 12px !important;
+  }
+  header.reviewer-site-header #reviewerNav {
+    margin-left: auto;
+    gap: 10px !important;
+  }
+  .reviewer-toolbar-row:first-child {
+    flex-wrap: wrap;
+  }
+  .reviewer-toolbar-search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  header.reviewer-site-header #reviewerNav {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
