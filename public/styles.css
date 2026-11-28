@@ -690,3 +690,22 @@ img{max-width:100%}
   .brief-foot{font-size:7px;letter-spacing:.1em}
   .info-index{background:#fff;border-color:#e0e9ef}
 }
+
+
+/* Competition guide: keep the anniversary heading on one line */
+.info-hero h1.anniversary-title{
+  white-space:nowrap;
+  font-size:clamp(32px,4.3vw,56px);
+  letter-spacing:-2.5px;
+  line-height:1.04;
+}
+.info-hero h1.anniversary-title span{
+  display:inline;
+  white-space:nowrap;
+}
+@media(max-width:700px){
+  .info-hero h1.anniversary-title{
+    font-size:clamp(25px,7.2vw,38px);
+    letter-spacing:-1.6px;
+  }
+}
