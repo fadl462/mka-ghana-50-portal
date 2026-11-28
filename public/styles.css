@@ -599,3 +599,94 @@ img{max-width:100%}
 .brief-panel .brief-copy li b{color:#fff}
 .brief-panel .brief-copy .brief-note{padding:12px 15px;border-left:2px solid #72d0f4;background:#ffffff10;border-radius:0 8px 8px 0}
 @media(max-width:680px){.brief-panel .brief-copy{margin-top:22px}.brief-panel .brief-copy h3{font-size:15px}.brief-panel .brief-copy p,.brief-panel .brief-copy li{font-size:11px}}
+
+/* Competition Guide — accessible, balanced editorial colour system */
+.info-hero{
+  background:linear-gradient(120deg,#f4f9fc 0%,#eaf4fa 58%,#f7fafc 100%);
+  border-bottom:1px solid #e2edf4;
+}
+.info-hero .eyebrow,.info-index .eyebrow,.info-section>.section-number,.info-action .eyebrow{
+  color:#a87932;
+}
+.info-hero h1{color:#163d61}
+.info-hero h1 span{color:#218bb9}
+.info-hero-copy>p:not(.eyebrow){color:#587187;max-width:590px;line-height:1.85}
+.info-hero .page-hero-mark{
+  background:linear-gradient(145deg,#1d719e,#153e63);
+  box-shadow:0 0 0 9px #dcecf5,0 15px 34px rgba(21,62,99,.13);
+}
+.info-layout{background:#fbfcfd}
+.info-index{padding-top:8px}
+.info-index .eyebrow{font-size:9px;font-weight:800;letter-spacing:.17em}
+.info-index a{color:#647b8d}
+.info-index a:hover,.info-index a:focus-visible{color:#167eae}
+.info-content{color:#425b70}
+.info-section{border-bottom:1px solid #e7edf2}
+.info-section h2{color:#173f63}
+.info-section .section-intro{color:#687f91}
+
+/* The brief is deliberately light: no dark-blue panel behind dark-blue text. */
+.brief-panel{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,#ffffff 0%,#f7fbfe 100%);
+  border:1px solid #dce8f0;
+  border-radius:20px;
+  box-shadow:0 14px 34px rgba(25,66,99,.07);
+  padding:36px 38px;
+}
+.brief-panel:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:5px;
+  background:linear-gradient(180deg,#2b9ac5,#c49a55);
+}
+.brief-panel .section-number{color:#a87932;font-weight:800;letter-spacing:.16em}
+.brief-panel>.eyebrow{color:#218bb9;font-weight:800;letter-spacing:.17em}
+.brief-panel h2,.info-section.brief-panel h2{
+  color:#153e63!important;
+  font-size:clamp(27px,3vw,37px);
+  line-height:1.18;letter-spacing:-1.15px;
+  margin:19px 0 14px;
+}
+.brief-panel>p:not(.eyebrow){color:#536c80;font-size:13px;line-height:1.9;max-width:700px}
+.brief-panel .brief-copy{max-width:740px;margin-top:27px}
+.brief-panel .brief-copy h3{font:800 16px/1.35 Manrope,sans-serif;color:#174b70;margin:25px 0 9px}
+.brief-panel .brief-copy p,.brief-panel .brief-copy li{font-size:12px;line-height:1.9;color:#526b7e}
+.brief-panel .brief-copy ul{padding-left:20px;margin:9px 0 17px}
+.brief-panel .brief-copy li{padding:4px 0}
+.brief-panel .brief-copy li b{color:#173f63}
+.brief-panel .brief-copy .brief-note{
+  padding:13px 16px;border-left:3px solid #2698c4;
+  background:#edf6fb;border-radius:0 9px 9px 0;color:#4f687b;
+}
+.brief-foot{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #e1eaf0;padding-top:16px;color:#8294a2;font-size:8px;font-weight:800;letter-spacing:.15em}
+
+.guideline-grid article,.process-steps article{
+  background:#fff;border:1px solid #e0e9ef;box-shadow:0 5px 16px rgba(25,66,99,.035);
+}
+.guideline-grid article>span,.process-steps article>b{color:#218bb9}
+.guideline-grid h3,.process-steps h3{color:#174b70}
+.guideline-grid p,.process-steps p{color:#63798b}
+.compact-notice,.info-note{background:#f0f6f9;border:1px solid #e1ebf0;color:#526b7e}
+.compact-notice b,.info-note b{color:#174b70}
+.faq-list details{background:#fff;border-color:#e1e9ef;box-shadow:0 3px 10px rgba(25,66,99,.025)}
+.faq-list summary{color:#174b70}
+.faq-list details[open]{background:#f2f8fb;border-color:#cfe1eb}
+.faq-list details p{color:#60778a}
+.info-action{
+  background:linear-gradient(110deg,#f5f7f1 0%,#f1f7fa 100%);
+  border:1px solid #e5e9df;box-shadow:0 8px 22px rgba(25,66,99,.04);
+}
+.info-action h2{color:#173f63}
+.info-action p:not(.eyebrow){color:#657b8b}
+.site-footer{background:#f0f6fa;border-top:1px solid #e0eaf0}
+.site-footer .copyright{color:#8193a1}
+
+@media(max-width:680px){
+  .brief-panel{padding:27px 22px 25px;border-radius:16px}
+  .brief-panel h2,.info-section.brief-panel h2{font-size:26px;line-height:1.2}
+  .brief-panel .brief-copy h3{font-size:15px}
+  .brief-panel .brief-copy p,.brief-panel .brief-copy li{font-size:11px;line-height:1.85}
+  .brief-panel>p:not(.eyebrow){font-size:12px}
+  .brief-foot{font-size:7px;letter-spacing:.1em}
+  .info-index{background:#fff;border-color:#e0e9ef}
+}
