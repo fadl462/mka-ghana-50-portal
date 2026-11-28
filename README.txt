@@ -1,17 +1,17 @@
-MKA GHANA @ 50 — REVIEWER ROOM UI FIX
+MKA GHANA @ 50 — PUBLIC ENTRIES NOTICE RIBBON REMOVAL
 
-This revision addresses the two issues shown in the latest screenshot:
-1. The reviewer identity and Sign out control are separated, aligned, and given a stable button size so they no longer look jammed together.
-2. The solid white background, border, and shadow behind the filter/search/sort area are removed. The controls remain visible on the page background.
+Removes the exact blue notice shown above “Explore entries”:
+“Community likes are for appreciation only. Official competition results are determined by the appointed judges.”
 
-INSTALLATION
+It leaves the site header, navigation, entry cards, ratings, search, sorting and Like controls intact.
+
+INSTALL
 1. Extract this ZIP.
-2. Copy reviewer-ui-fix.css into the repository's public folder.
-3. Open public/judges.html.
-4. Find the existing stylesheet line:
-   <link rel="stylesheet" href="/styles.css">
-5. Add this immediately after it:
-   <link rel="stylesheet" href="/reviewer-ui-fix.css">
-6. Commit and push the change to the GitHub branch connected to Cloudflare Pages/Workers deployment.
+2. Copy remove-public-notice.js into the repository's public folder.
+3. Open the public entries page file (usually public/entries.html).
+4. Add this immediately before </body>:
+   <script src="/remove-public-notice.js"></script>
+5. Commit and push to the GitHub branch connected to the Cloudflare deployment.
+6. After deployment, hard-refresh the public entries page with Ctrl+F5.
 
-This is a focused CSS override; it does not change reviewer authentication, sessions, entries, or stored data.
+This is a focused client-side patch for the exact ribbon text in the supplied screenshot. It has not yet been deployed.
