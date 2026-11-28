@@ -1,9 +1,12 @@
-MKA GHANA @ 50 — PUBLIC ENTRIES NOTICE RIBBON REMOVAL
+MKA GHANA @ 50 — PUBLIC ENTRIES RIBBON REMOVAL (REVISION 2)
 
-Removes the exact blue notice shown above “Explore entries”:
+The screenshot confirms the disclaimer ribbon is still present. The earlier ZIP was only a patch package; it did not change the live deployment by itself. This revised patch is more robust against the page rendering the ribbon after initial load.
+
+TARGET
+Removes only this notice:
 “Community likes are for appreciation only. Official competition results are determined by the appointed judges.”
 
-It leaves the site header, navigation, entry cards, ratings, search, sorting and Like controls intact.
+It does not change the public header, navigation, entries, ratings, search, sorting, or Like controls.
 
 INSTALL
 1. Extract this ZIP.
@@ -12,6 +15,7 @@ INSTALL
 4. Add this immediately before </body>:
    <script src="/remove-public-notice.js"></script>
 5. Commit and push to the GitHub branch connected to the Cloudflare deployment.
-6. After deployment, hard-refresh the public entries page with Ctrl+F5.
+6. Wait for the deployment to complete, then hard-refresh /entries with Ctrl+F5.
 
-This is a focused client-side patch for the exact ribbon text in the supplied screenshot. It has not yet been deployed.
+IMPORTANT
+The ribbon will remain visible until this script is included in the deployed site. Merely downloading the ZIP does not publish the change.

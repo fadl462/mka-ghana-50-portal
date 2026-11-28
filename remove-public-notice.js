@@ -1,35 +1,79 @@
-/* Remove the public entries notice ribbon shown above “Explore entries”. */
+/*
+ * MKA Ghana @ 50 — remove the public entries disclaimer ribbon.
+ * Include this script on the public entries page only.
+ */
 (() => {
-  const notice = "Community likes are for appreciation only. Official competition results are determined by the appointed judges.";
+  const exactNotice =
+    "Community likes are for appreciation only. Official competition results are determined by the appointed judges.";
 
-  function removeNotice() {
-    for (const el of document.querySelectorAll("body *")) {
-      if (el.children.length > 3) continue;
-      const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!text.includes(notice)) continue;
+  const normalize = (value) => (value || "").replace(/\s+/g, " ").trim();
 
-      let target = el;
-      // Move to the nearest compact wrapper so the whole ribbon disappears.
-      for (let i = 0; i < 4 && target.parentElement; i++) {
-        const r = target.getBoundingClientRect();
-        if (r.height >= 20 && r.height <= 110 && r.width > 300) break;
-        target = target.parentElement;
+  function removeDisclaimerRibbon() {
+    const nodes = document.querySelectorAll("body *");
+
+    for (const node of nodes) {
+      // Work from the smallest element containing the disclaimer text.
+      if (node.children.length > 2) continue;
+
+      const text = normalize(node.textContent);
+      if (!text || !text.includes(exactNotice)) continue;
+
+      let candidate = node;
+      let bestMatch = null;
+
+      // Find the compact, wide banner wrapper around the text.
+      for (let level = 0; level < 7 && candidate; level++, candidate = candidate.parentElement) {
+        const rect = candidate.getBoundingClientRect();
+        if (
+          rect.width >= window.innerWidth * 0.65 &&
+          rect.height >= 24 &&
+          rect.height <= 100
+        ) {
+          bestMatch = candidate;
+          break;
+        }
       }
-      target.remove();
-      return;
+
+      // Fallback: remove the nearest small wrapper, never the whole page.
+      if (!bestMatch) {
+        bestMatch = node;
+        for (let i = 0; i < 4 && bestMatch.parentElement; i++) {
+          const r = bestMatch.getBoundingClientRect();
+          if (r.height >= 24 && r.height <= 100 && r.width >= window.innerWidth * 0.5) break;
+          bestMatch = bestMatch.parentElement;
+        }
+      }
+
+      if (bestMatch && bestMatch !== document.body && bestMatch !== document.documentElement) {
+        bestMatch.remove();
+        return true;
+      }
     }
+    return false;
   }
 
-  const boot = () => {
-    removeNotice();
-    const observer = new MutationObserver(removeNotice);
+  function start() {
+    removeDisclaimerRibbon();
+
+    // The entries page may render its notice after the initial HTML.
+    const observer = new MutationObserver(() => removeDisclaimerRibbon());
     observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => observer.disconnect(), 10000);
-  };
+
+    // Recheck briefly for delayed client-side rendering, then stop.
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      removeDisclaimerRibbon();
+      attempts += 1;
+      if (attempts >= 20) {
+        window.clearInterval(timer);
+        observer.disconnect();
+      }
+    }, 500);
+  }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-    boot();
+    start();
   }
 })();
