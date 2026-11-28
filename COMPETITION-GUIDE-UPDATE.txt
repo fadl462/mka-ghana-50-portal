@@ -1,0 +1,21 @@
+MKA GHANA @ 50 — COMPETITION GUIDE UPDATE
+
+Updated:
+- public/information.html: refreshed guide copy and clearer section structure.
+- public/styles.css: refined spacing, card hierarchy, FAQ accordion layout and mobile responsiveness.
+- public/info.js: safer loading of administrator-approved creative brief settings and guarded mobile navigation.
+
+Content accuracy:
+- Preserves the existing competition rules and operational details in the project:
+  MKA Ghana members including Atfal; parent/guardian consent for Atfal; one PNG/JPG/WebP image per entry; multiple independent submissions allowed; submitted entries cannot be edited; withdrawal is available through the original browser/device owner option; portal currently open; community likes do not determine official results.
+- Does not invent the creative theme, dates, judging criteria or intellectual property terms. These remain subject to organiser approval.
+- Keeps the submission link and dynamic public settings integration.
+
+Validation performed:
+- Confirmed all four section anchors resolve.
+- Confirmed six FAQ entries.
+- Confirmed the existing submission route is retained.
+- Confirmed the dynamic brief integration remains in place.
+
+Deployment:
+Upload this complete project ZIP to the existing GitHub repository/branch connected to the Cloudflare Worker deployment, then allow Cloudflare to deploy the updated files.
