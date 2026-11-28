@@ -709,3 +709,14 @@ img{max-width:100%}
     letter-spacing:-1.6px;
   }
 }
+
+/* Competition guide: section descriptions must scroll with their own sections.
+   The global .section-intro sticky rule is intended for the submission layout,
+   not the stacked information-guide sections. */
+.info-layout .info-section > .section-intro {
+  position: static !important;
+  top: auto !important;
+  align-self: auto;
+  transform: none;
+  z-index: auto;
+}

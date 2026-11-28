@@ -1,8 +1,14 @@
-MKA Ghana @ 50 — Public notice removal patch
+MKA Ghana @ 50 — Competition Guide section intro layout fix
 
-Updated files:
-- public/entries.html: removed the public gallery disclaimer ribbon.
-- public/information.html: removed the related likes/judging disclaimer from the submission-process note.
+Updated file:
+- public/styles.css
 
-Replace these two files at the same paths in the GitHub repository and deploy.
-No database migration or JavaScript changes are required.
+Fix:
+- Scoped the section-intro paragraphs inside the Competition Guide information layout to normal document flow.
+- Prevents the descriptions under 02 / Eligibility & Guidelines, 03 / How It Works, and 04 / Quick FAQs from sticking to the viewport and overlapping content while scrolling.
+- Leaves the global sticky intro behaviour used by other pages unchanged.
+
+Deployment:
+- Replace public/styles.css in the GitHub repository with the file in this patch.
+- Commit/push and allow Cloudflare to deploy.
+- No HTML, JavaScript, database or migration changes are required.
