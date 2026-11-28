@@ -1,0 +1,8 @@
+MKA Ghana @ 50 — Public notice removal patch
+
+Updated files:
+- public/entries.html: removed the public gallery disclaimer ribbon.
+- public/information.html: removed the related likes/judging disclaimer from the submission-process note.
+
+Replace these two files at the same paths in the GitHub repository and deploy.
+No database migration or JavaScript changes are required.
