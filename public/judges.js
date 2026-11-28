@@ -55,7 +55,28 @@ $('#reviewForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b
 $('#contestantFeedbackForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]'),message=f.elements.message.value.trim();if(!message){msg($('#contestantFeedbackMsg'),'No comment entered. Your rating can be saved without contestant feedback.');return}b.disabled=true;b.textContent='Publishing…';try{const r=await api('/api/judge/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({submissionId:activeEntry.id,message,publish:true})});msg($('#contestantFeedbackMsg'),r.emailSent?'Feedback published and email notification sent.':'Feedback published.');$('#contestantFeedbackState').textContent='Published to contestant'}catch(err){msg($('#contestantFeedbackMsg'),err.message,true)}finally{b.disabled=false;b.textContent='Publish feedback'}};
 async function load(){const d=await api('/api/judge/entries');allEntries=d.entries||[];entryPage=1;$('#judgeLogin').classList.add('hidden');$('#judgeArea').classList.remove('hidden');$('#reviewerNav').classList.remove('hidden');renderGallery()}
 function showSessionLoadError(error){$('#judgeLogin').classList.add('hidden');$('#judgeArea').classList.remove('hidden');$('#reviewerNav').classList.remove('hidden');$('#galleryCount').textContent='Your session is still active';$('#judgeEntries').innerHTML=`<div class="gallery-empty reviewer-load-error"><p>We could not load the entries just now.</p><p>Your sign-in has been kept. Please try again.</p><button class="button button-primary" id="retryReviewerLoad" type="button">Try again</button></div>`;$('#retryReviewerLoad').onclick=async()=>{const b=$('#retryReviewerLoad');b.disabled=true;b.textContent='Loading…';try{await load()}catch(e){showSessionLoadError(e)}}}
-async function restoreReviewerSession(){if(!token)return;$('#judgeLogin').classList.add('hidden');$('#judgeArea').classList.remove('hidden');$('#reviewerNav').classList.remove('hidden');$('#galleryCount').textContent='Restoring your session…';try{await load()}catch(error){if(error.status===401||error.status===403){logout();msg($('#judgeLoginMsg'),'Your session has expired. Please sign in again.',true)}else{showSessionLoadError(error)}}}
+async function restoreReviewerSession(){
+ if(!token)return;
+ $('#judgeLogin').classList.add('hidden');
+ $('#judgeArea').classList.remove('hidden');
+ $('#reviewerNav').classList.remove('hidden');
+ $('#galleryCount').textContent='Restoring your session…';
+ try{
+  const renewed=await api('/api/judge/session',{method:'POST'});
+  if(!renewed?.token)throw new Error('Your reviewer session could not be renewed.');
+  token=renewed.token;
+  reviewerId=renewed.user?.sub||reviewerId;
+  localStorage.setItem('mka50judge',token);
+  await load();
+ }catch(error){
+  if(error.status===401||error.status===403){
+   logout();
+   msg($('#judgeLoginMsg'),'Please sign in again to continue.',true);
+  }else{
+   showSessionLoadError(error);
+  }
+ }
+}
 $('#entrySearch').oninput=()=>{entryPage=1;renderGallery()};$('#gallerySort').onchange=()=>{entryPage=1;renderGallery()};document.querySelectorAll('[data-gallery-filter]').forEach(b=>b.onclick=()=>{galleryFilter=b.dataset.galleryFilter;entryPage=1;document.querySelectorAll('[data-gallery-filter]').forEach(x=>{const active=x===b;x.classList.toggle('is-active',active);x.setAttribute('aria-pressed',String(active))});renderGallery()});
 $('#reviewerPrevPage').onclick=()=>{if(entryPage>1){entryPage--;renderGallery();window.scrollTo({top:0,behavior:'smooth'})}};
 $('#reviewerNextPage').onclick=()=>{entryPage++;renderGallery();window.scrollTo({top:0,behavior:'smooth'})};$('#refreshEntries').onclick=async()=>{const b=$('#refreshEntries');b.disabled=true;b.textContent='Refreshing…';try{await load()}catch(e){alert(e.message)}finally{b.disabled=false;b.textContent='Refresh'}};restoreReviewerSession();

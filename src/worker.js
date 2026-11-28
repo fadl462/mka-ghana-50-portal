@@ -57,11 +57,17 @@ if(p==='/api/judge/login'&&req.method==='POST'){
    if(!salt||!expected)return fail('Reviewer account is not configured. Contact the competition administrator.',403);
    const actual=await hash(password,salt);
    if(actual.hash!==expected)return fail('Invalid reviewer email or password.',401);
-   const user={sub:allowed.id,email:allowed.email,name:allowed.display_name,role:allowed.role,exp:Date.now()+28800000};
+   const user={sub:allowed.id,email:allowed.email,name:allowed.display_name,role:allowed.role,exp:Date.now()+2592000000};
    return json({token:await tokenSign(user,env.SESSION_SECRET),user});
  }
 if(p==='/api/admin/login'&&req.method==='POST'){if(!env.SESSION_SECRET)return fail('Portal security is not configured.',503);await bootstrap(env);const b=await req.json(),email=clean(b.email).toLowerCase(),u=await env.DB.prepare('SELECT * FROM admin_users WHERE email=? AND active=1').bind(email).first();if(!u)return fail('Invalid email or password.',401);const [salt,expected]=u.password_hash.split(':'),actual=await hash(String(b.password||''),salt);if(actual.hash!==expected)return fail('Invalid email or password.',401);const user={sub:u.id,email:u.email,name:u.display_name,role:u.role,exp:Date.now()+28800000};return json({token:await tokenSign(user,env.SESSION_SECRET),user})}
 if(p.startsWith('/api/admin/')||p.startsWith('/api/judge/')){const user=await session(req,env);if(!user)return fail('Authentication required.',401);if(p.startsWith('/api/admin/')&&!['super_admin','competition_admin','secretary','read_only'].includes(user.role))return fail('Insufficient permissions.',403);if(p.startsWith('/api/judge/')&&!['judge','super_admin'].includes(user.role))return fail('Insufficient permissions.',403);
+if(p==='/api/judge/session'&&req.method==='POST'){
+ const active=await env.DB.prepare("SELECT u.id,u.email,u.display_name,u.role FROM admin_users u JOIN reviewer_allowlist a ON a.email=lower(u.email) AND a.active=1 WHERE u.id=? AND u.active=1 AND u.role IN ('judge','super_admin')").bind(user.sub).first();
+ if(!active)return fail('Reviewer access is no longer active. Please sign in again.',401);
+ const refreshed={sub:active.id,email:active.email,name:active.display_name,role:active.role,exp:Date.now()+2592000000};
+ return json({token:await tokenSign(refreshed,env.SESSION_SECRET),user:{sub:active.id,email:active.email,name:active.display_name,role:active.role}});
+}
 if(p==='/api/admin/me')return json({user:{name:user.name,email:user.email,role:user.role}});
 if(p==='/api/admin/overview'){const q=async sql=>(await env.DB.prepare(sql).first()).n;return json({participants:await q('SELECT COUNT(*) n FROM participants'),submissions:await q('SELECT COUNT(*) n FROM submissions'),pending:await q("SELECT COUNT(*) n FROM submissions WHERE status IN ('received','under_review')"),shortlisted:await q("SELECT COUNT(*) n FROM submissions WHERE status='shortlisted'"),evaluations:await q('SELECT COUNT(*) n FROM evaluations'),withdrawn:await q("SELECT COUNT(*) n FROM submissions WHERE status='withdrawn'")})}
 if(p==='/api/admin/submissions'){const r=await env.DB.prepare('SELECT s.*,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,p.guardian_name,p.guardian_phone FROM submissions s JOIN participants p ON p.id=s.participant_id ORDER BY s.created_at DESC').all();return json({submissions:r.results})}
