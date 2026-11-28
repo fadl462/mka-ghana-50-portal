@@ -710,3 +710,17 @@ img{max-width:100%}
   font-size:12px;
   line-height:1.8;
 }
+
+
+/* Competition Guide hero title: keep the anniversary title on one line */
+.info-hero .info-hero-title{
+  white-space:nowrap;
+  font-size:clamp(38px,4.4vw,58px);
+  letter-spacing:-2.5px;
+}
+@media(max-width:700px){
+  .info-hero .info-hero-title{
+    white-space:normal;
+    font-size:clamp(38px,9vw,52px);
+  }
+}
