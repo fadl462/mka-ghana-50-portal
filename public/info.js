@@ -1,17 +1,4 @@
-async function loadBrief(){
-  try{
-    const response=await fetch('/api/public/settings');
-    if(!response.ok)return;
-    const settings=await response.json();
-    const theme=document.querySelector('#theme');
-    const brief=document.querySelector('#briefText');
-    if(theme && typeof settings.theme==='string' && settings.theme.trim()) theme.textContent=settings.theme;
-    if(brief && typeof settings.brief==='string' && settings.brief.trim()) brief.textContent=settings.brief;
-  }catch(error){
-    // Keep the approved/pending fallback copy visible if settings cannot load.
-  }
-}
-loadBrief();
+// The creative brief is intentionally theme-neutral until the organisers approve an official theme or tagline.
 const menuToggle=document.querySelector('#menuToggle');
 const mainNav=document.querySelector('#mainNav');
 if(menuToggle && mainNav){

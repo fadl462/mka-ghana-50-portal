@@ -589,3 +589,13 @@ img{max-width:100%}
   .info-hero .page-hero-mark{width:78px;height:78px}
   .info-hero .page-hero-mark span{font-size:44px}
 }
+
+/* Theme-neutral anniversary creative brief */
+.brief-panel .brief-copy{max-width:740px;margin-top:28px}
+.brief-panel .brief-copy h3{font:800 16px Manrope,sans-serif;color:#fff;margin:24px 0 8px}
+.brief-panel .brief-copy p,.brief-panel .brief-copy li{font-size:12px;line-height:1.85;color:#e1edf6}
+.brief-panel .brief-copy ul{padding-left:19px;margin:9px 0 16px}
+.brief-panel .brief-copy li{padding:3px 0}
+.brief-panel .brief-copy li b{color:#fff}
+.brief-panel .brief-copy .brief-note{padding:12px 15px;border-left:2px solid #72d0f4;background:#ffffff10;border-radius:0 8px 8px 0}
+@media(max-width:680px){.brief-panel .brief-copy{margin-top:22px}.brief-panel .brief-copy h3{font-size:15px}.brief-panel .brief-copy p,.brief-panel .brief-copy li{font-size:11px}}

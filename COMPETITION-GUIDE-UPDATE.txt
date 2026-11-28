@@ -1,21 +1,20 @@
-MKA GHANA @ 50 — COMPETITION GUIDE UPDATE
+MKA GHANA @ 50 — THEME-NEUTRAL COMPETITION BRIEF UPDATE
 
-Updated:
-- public/information.html: refreshed guide copy and clearer section structure.
-- public/styles.css: refined spacing, card hierarchy, FAQ accordion layout and mobile responsiveness.
-- public/info.js: safer loading of administrator-approved creative brief settings and guarded mobile navigation.
+WHAT CHANGED
+- Replaced the pending/placeholder creative brief with a substantive anniversary competition brief.
+- The brief covers the anniversary background, creative challenge, suggested areas of inspiration and expectations for a strong entry.
+- Removed the unapproved theme/tagline wording from the guide hero and brief panel.
+- Kept the brief neutral: no theme or tagline is presented as approved or official.
+- Disabled the public settings override for the brief heading/body so an unapproved theme value cannot overwrite this neutral copy.
+- Retained the existing eligibility, upload, submission, tracking, FAQ and public judging-result guidance.
+- Updated the footer descriptor to a factual anniversary label.
 
-Content accuracy:
-- Preserves the existing competition rules and operational details in the project:
-  MKA Ghana members including Atfal; parent/guardian consent for Atfal; one PNG/JPG/WebP image per entry; multiple independent submissions allowed; submitted entries cannot be edited; withdrawal is available through the original browser/device owner option; portal currently open; community likes do not determine official results.
-- Does not invent the creative theme, dates, judging criteria or intellectual property terms. These remain subject to organiser approval.
-- Keeps the submission link and dynamic public settings integration.
+CONTENT LIMITS
+- No new competition dates, judging weights, ownership terms or eligibility categories have been invented.
+- Existing operational guidance in the project remains in place. Organisers should confirm final dates, assessment criteria and intellectual-property/usage terms before publication.
 
-Validation performed:
-- Confirmed all four section anchors resolve.
-- Confirmed six FAQ entries.
-- Confirmed the existing submission route is retained.
-- Confirmed the dynamic brief integration remains in place.
-
-Deployment:
-Upload this complete project ZIP to the existing GitHub repository/branch connected to the Cloudflare Worker deployment, then allow Cloudflare to deploy the updated files.
+DEPLOYMENT
+- Replace the matching project files with the files in this ZIP.
+- Commit/push the updated project to the GitHub branch connected to the Cloudflare Worker deployment.
+- Allow Cloudflare to complete the deployment, then check the Competition Guide on desktop and mobile.
+- No database migration is included or required for this content-only update.
