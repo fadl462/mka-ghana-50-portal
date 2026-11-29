@@ -12,3 +12,31 @@ Deployment:
 - Replace public/styles.css in the GitHub repository with the file in this patch.
 - Commit/push and allow Cloudflare to deploy.
 - No HTML, JavaScript, database or migration changes are required.
+
+
+MKA Ghana @ 50 — Administrator Command Centre visual refinement
+
+Updated files:
+- public/admin.html
+- public/admin.js
+- public/styles.css
+
+Improvements:
+- Reworked the Command Centre header, administrator identity area and competition overview hierarchy.
+- Restyled all six overview metrics as consistent, responsive KPI cards.
+- Refined workspace tabs, submission filters, tables, status indicators, ranking summaries, judge management and settings forms.
+- Applied a cohesive MKA navy/blue visual system with restrained gold accents.
+- Improved spacing, contrast, borders, responsive behaviour and small-screen navigation.
+- Corrected the duplicate adminEmail element ID in the Judges form by assigning it a unique judgeEmail ID.
+- Updated the signed-in administrator identity display to show the actual account name and role.
+- Added tab aria-selected state updates for clearer accessibility semantics.
+
+Validation:
+- admin.js passes Node.js syntax validation.
+- CSS braces are balanced.
+- No duplicate HTML IDs remain.
+- No backend routes, database schema, migrations, credentials or authentication logic were changed.
+
+Deployment:
+- This is a complete project ZIP. Extract it and deploy through the existing Cloudflare Workers workflow.
+- No D1 migration is required for this visual update.
