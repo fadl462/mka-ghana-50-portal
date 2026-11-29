@@ -976,3 +976,86 @@ body.admin{
   .admin .activity-item{gap:8px}
   .admin .activity-item time{max-width:105px;white-space:normal}
 }
+
+
+
+/* Admin usability refinement: compact KPI cards, tab bar, dropdowns and settings workspace. */
+.admin .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.admin .stat-card{min-height:112px;padding:13px 15px 12px}
+.admin .stat-icon{top:12px;right:12px;width:24px;height:24px}
+.admin .stat-label{font-size:9px}
+.admin .stat-card b{margin:9px 0 4px;font-size:27px}
+.admin .stat-card small{font-size:8px;line-height:1.35}
+.admin .tabs{gap:3px;padding:0 7px}
+.admin .tabs button{min-height:43px;padding:10px 14px;gap:8px;font-size:10px}
+.admin .tab-mark{width:18px;height:18px;font-size:11px}
+
+/* Consistent dropdown affordance and breathing room from the right edge. */
+.admin select,
+.admin .admin-filters select,
+.admin .assignment-panel select,
+.admin .official-decision,
+.admin .form select,
+.admin .formgrid select{
+  -webkit-appearance:none;
+  appearance:none;
+  padding-right:42px!important;
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b8499' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  background-size:14px 14px;
+}
+.admin select:focus{background-position:right 14px center}
+.admin .official-decision{min-width:130px}
+.admin .settings-panel{padding:28px!important}
+.admin .settings-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:2px 0 22px;border-bottom:1px solid #e9eff4;margin-bottom:21px}
+.admin .settings-intro .eyebrow{margin:0 0 7px;color:#a27f3f;font-size:8px;font-weight:800;letter-spacing:.16em}
+.admin .settings-intro h2{margin:0 0 6px!important}
+.admin .settings-intro p.muted{margin:0;font-size:10px;line-height:1.6}
+.admin .settings-secure{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 11px;border:1px solid #e2eee7;border-radius:30px;background:#f6fbf8;color:#57826a;font-size:8px;font-weight:700;white-space:nowrap}
+.admin .settings-secure i{width:6px;height:6px;border-radius:50%;background:#4aa879}
+.admin .settings-form{gap:15px}
+.admin .settings-section{padding:20px 21px;border:1px solid #e5edf3;border-radius:11px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)}
+.admin .settings-section-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.admin .settings-section-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf5fa;color:#37799f;font:800 9px Manrope;letter-spacing:.04em}
+.admin .settings-section-heading h3{margin:0 0 4px!important;font:800 13px Manrope,sans-serif!important;color:#173f63}
+.admin .settings-section-heading p{margin:0!important;color:#8294a4!important;font-size:9px!important;line-height:1.5}
+.admin .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin .settings-grid-single{grid-template-columns:1fr}
+.admin .settings-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#526b80;font-size:10px;font-weight:700}
+.admin .settings-field input,.admin .settings-field select,.admin .settings-field textarea{width:100%;min-width:0;min-height:42px;padding:10px 13px;border:1px solid #dce6ee;border-radius:8px;background-color:#fff;color:#304b63;font-family:inherit;font-size:11px;font-weight:500;outline:none}
+.admin .settings-field textarea{min-height:145px;resize:vertical;line-height:1.65}
+.admin .settings-field input:focus,.admin .settings-field select:focus,.admin .settings-field textarea:focus{border-color:#71b3d4;box-shadow:0 0 0 3px #39a2d21b}
+.admin .settings-field small{color:#91a0ad;font-size:8px;font-weight:500;line-height:1.45}
+.admin .settings-note{display:flex;align-items:center;gap:9px;margin:15px 0 0!important;padding:10px 12px;border:1px solid #e7eef4;border-radius:8px;background:#f7fafc;color:#71869a!important;font-size:9px!important;line-height:1.5}
+.admin .settings-note span{width:17px;height:17px;display:grid;place-items:center;flex:none;border-radius:50%;background:#e5f0f7;color:#34799f;font-weight:800}
+.admin .settings-actions{position:sticky;bottom:12px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 16px;border:1px solid #dce7ef;border-radius:10px;background:#ffffffed;box-shadow:0 8px 24px #123b6610;backdrop-filter:blur(8px)}
+.admin .settings-actions>div:first-child{display:grid;gap:4px}
+.admin .settings-actions strong{color:#294a65;font-size:10px}
+.admin .settings-actions small{color:#8a9aa8;font-size:8px}
+.admin .settings-action-controls{display:flex;align-items:center;gap:12px}
+.admin .settings-action-controls output{font-size:9px}
+.admin .settings-action-controls .btn{display:inline-flex;align-items:center;gap:15px;min-height:39px;padding:9px 14px}
+.admin .settings-action-controls .btn b{font-size:15px;font-weight:500}
+@media(max-width:1050px){
+  .admin .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .admin .settings-panel{padding:20px 16px!important}
+  .admin .settings-intro{flex-direction:column;gap:12px}
+  .admin .settings-grid{grid-template-columns:1fr}
+  .admin .settings-section{padding:17px}
+  .admin .tabs button{min-height:40px;padding:9px 11px}
+  .admin .settings-actions{align-items:stretch;flex-direction:column}
+  .admin .settings-action-controls{justify-content:space-between}
+}
+@media(max-width:520px){
+  .admin .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .admin .stat-card{min-height:104px;padding:11px}
+  .admin .stat-card b{font-size:24px}
+  .admin .tabs button{padding:8px 9px;font-size:9px}
+  .admin .tab-mark{display:none}
+  .admin .settings-action-controls{align-items:flex-start;flex-direction:column}
+  .admin .settings-action-controls .btn{width:100%;justify-content:space-between}
+}
