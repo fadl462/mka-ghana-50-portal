@@ -11,7 +11,7 @@ function setReviewerIdentity(user){
  el.innerHTML=`<span class="reviewer-identity-name">${esc(name)}</span><span class="reviewer-identity-role">Reviewer</span>`;
  el.title=`${name} · Reviewer`;
 }
-async function api(p,o={}){o.headers={...(o.headers||{}),...(token?{authorization:'Bearer '+token}:{})};const r=await fetch(p,o),d=r.headers.get('content-type')?.includes('application/json')?await r.json():await r.text();if(!r.ok){const error=new Error(d?.error||'Request failed');error.status=r.status;throw error}return d}
+async function api(p,o={}){const headers={...(o.headers||{}),...(token?{authorization:'Bearer '+token}:{}),'cache-control':'no-cache'};const r=await fetch(p,{...o,headers,cache:'no-store'}),d=r.headers.get('content-type')?.includes('application/json')?await r.json():await r.text();if(!r.ok){const error=new Error(d?.error||'Request failed');error.status=r.status;throw error}return d}
 function logout(){token=null;localStorage.removeItem('mka50judge');$('#reviewerIdentity').textContent='Reviewer access';$('#reviewerIdentity').removeAttribute('title');$('#judgeLogin').classList.remove('hidden');$('#judgeArea').classList.add('hidden');$('#reviewerNav').classList.add('hidden');$('#reviewDialog').close()}
 $('#judgeLogout').onclick=logout;
 $('#toggleJudgePassword').onclick=()=>{const f=$('#judgePassword'),show=f.type==='password';f.type=show?'text':'password';$('#toggleJudgePassword').textContent=show?'Hide':'Show'};
@@ -109,10 +109,19 @@ $('#reviewForm').onsubmit=async e=>{
  criteria.forEach(k=>data[k]=rating*20);
  b.disabled=true;b.textContent='Saving…';
  try{
-  await api('/api/judge/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+  const saved=await api('/api/judge/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+  const savedReview={judge_id:reviewerId,total_score:Number(saved.total??rating*20),comments:'',review_reason:reason,overwrite_reason:reason};
+  const current=allEntries.find(x=>x.id===data.submissionId);
+  if(current){
+   const otherReviews=(current.reviews||[]).filter(r=>r.judge_id!==reviewerId);
+   current.reviews=[...otherReviews,savedReview];
+   current.my_review=savedReview;
+   current.average_score=Number(saved.averageScore??saved.total??rating*20);
+   renderGallery();
+  }
   msg($('#reviewSaveMsg'),'Your assessment has been saved and shared with the reviewer team.');
-  await load();
-  activeEntry=allEntries.find(x=>x.id===data.submissionId);
+  try{await load()}catch(refreshError){/* Keep the confirmed saved rating visible if the follow-up refresh is temporarily unavailable. */}
+  activeEntry=allEntries.find(x=>x.id===data.submissionId)||current;
   if(activeEntry){
    renderGallery();renderShared(activeEntry);
    $('#dialogStatus').textContent=renderSharedSummary(activeEntry);

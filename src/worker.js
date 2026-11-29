@@ -1,4 +1,4 @@
-const J={"content-type":"application/json; charset=utf-8"};
+const J={"content-type":"application/json; charset=utf-8","cache-control":"private, no-store, max-age=0"};
 const uid=()=>crypto.randomUUID(), clean=(v,n=500)=>String(v??'').trim().slice(0,n), validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:J}), fail=(m,s=400)=>json({error:m},s);
 const ELIGIBLE_TANZEEM="lower(trim(COALESCE(p.tanzeem,''))) IN ('khuddam','atfal')";
