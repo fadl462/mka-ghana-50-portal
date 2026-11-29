@@ -897,3 +897,82 @@ body.admin{
   .admin .admin-top-header .brand small{font-size:6px;letter-spacing:.5px}
   .admin .admin-top-header .account-copy{display:none}
 }
+
+
+
+/* Admin portal: streamlined review-team workspace and compact activity feed. */
+.admin .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.admin .stat-withdrawn{display:none!important}
+.admin .judges-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+.admin .judges-heading .eyebrow{margin:0 0 7px;color:#a27f3f;font-size:8px;font-weight:800;letter-spacing:.17em}
+.admin .judges-heading h2{margin:0 0 6px!important}
+.admin .judges-heading p{margin:0;font-size:11px;line-height:1.6}
+.admin .judges-count-label{flex:none;padding:8px 11px;border:1px solid #e2eaf1;border-radius:30px;background:#f7fafc;color:#74899b;font-size:8px;font-weight:800;letter-spacing:.12em}
+.admin .judge-setup-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.admin .judge-module{min-width:0;margin:0;padding:21px;border:1px solid #e2eaf1;border-radius:12px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);box-shadow:0 5px 18px #123b6605}
+.admin .judge-module-heading{display:flex;align-items:center;gap:11px;margin:0 0 18px}
+.admin .module-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:#eaf4fa;color:#1d79a8;font:700 19px Manrope}
+.admin .assignment-icon{background:#f8f2e7;color:#a27c37}
+.admin .judge-module-heading h3{margin:0 0 4px!important;font:800 14px/1.25 Manrope,sans-serif!important;color:#173f63}
+.admin .judge-module-heading p{margin:0!important;color:#8294a4!important;font-size:9px!important;line-height:1.5}
+.admin .judge-form,.admin .assignment-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.admin .judge-form>label,.admin .assignment-form>label{min-width:0}
+.admin .judge-form>label.full,.admin .assignment-form>label.full{grid-column:1/-1}
+.admin .judge-form>button,.admin .assignment-form>button{width:100%;min-height:40px}
+.admin .judge-form>output,.admin .assignment-form>output{align-self:center;min-height:16px}
+.admin .field-hint{font-size:9px;font-weight:500;color:#91a0ad}
+.admin .judge-data-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}
+.admin .judge-data-card,.admin .assignment-list{min-width:0;padding:20px;border:1px solid #e2eaf1;border-radius:12px;background:#fff;box-shadow:0 5px 18px #123b6605}
+.admin .judge-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+.admin .judge-list-heading h3{margin:0!important;font:800 13px Manrope,sans-serif!important;color:#173f63}
+.admin .judge-list-heading>span{color:#8294a4;font-size:9px;font-weight:700}
+.admin .judge-list{display:grid;gap:8px}
+.admin .judge-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #e9eff4;border-radius:9px;background:#fbfdff}
+.admin .judge-person{display:flex;align-items:center;gap:10px;min-width:0}
+.admin .judge-avatar{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#eaf3f9;color:#1c648d;font:800 11px Manrope}
+.admin .judge-person-copy{display:grid;gap:3px;min-width:0}
+.admin .judge-person-copy strong{overflow:hidden;color:#294860;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.admin .judge-person-copy small{overflow:hidden;color:#8596a5;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.admin .judge-status{flex:none;padding:5px 8px;border-radius:20px;font-size:8px;font-weight:800}
+.admin .judge-status.is-active{background:#edf7f1;color:#3b805c}
+.admin .judge-status.is-inactive{background:#f7eeee;color:#a45b5b}
+.admin .judge-empty{margin:0;padding:13px 0;font-size:10px}
+.admin .assignment-panel{min-width:0}
+.admin .assignment-list{margin:0!important}
+.admin .assignment-rows{display:grid;gap:8px}
+.admin .assignment-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #e9eff4;border-radius:9px;background:#fbfdff}
+.admin .assignment-copy{display:grid;gap:4px;min-width:0}
+.admin .assignment-copy strong{overflow:hidden;color:#294860;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.admin .assignment-copy small{color:#8596a5;font-size:9px}
+.admin .assignment-copy i,.admin .activity-copy i{font-style:normal;color:#b2bfca;padding:0 3px}
+.admin .assignment-row .btn{min-height:29px;padding:5px 9px;font-size:9px}
+.admin .audit-panel{margin-top:18px;padding:20px;border:1px solid #e2eaf1;border-radius:12px;background:#fff;box-shadow:0 5px 18px #123b6605}
+.admin .audit-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 13px}
+.admin .audit-heading h3{margin:0!important;font:800 13px Manrope,sans-serif!important;color:#173f63}
+.admin .audit-heading p{margin:4px 0 0!important;color:#8a9aa8!important;font-size:9px!important}
+.admin .activity-live{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #e2eee7;border-radius:20px;background:#f6fbf8;color:#52836a;font-size:8px;font-weight:700;white-space:nowrap}
+.admin .activity-live i{width:6px;height:6px;border-radius:50%;background:#4aa879}
+.admin .audit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:340px;overflow:auto;padding:1px}
+.admin .activity-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:10px 12px;border:1px solid #edf1f5;border-radius:8px;background:#fcfdfe}
+.admin .activity-copy{display:grid;gap:4px;min-width:0}
+.admin .activity-copy strong{overflow:hidden;color:#3b556b;font-size:9px;font-weight:800;text-overflow:ellipsis;text-transform:capitalize;white-space:nowrap}
+.admin .activity-copy span{overflow:hidden;color:#8a99a7;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.admin .activity-item time{flex:none;color:#9aa7b2;font-size:8px;text-align:right;white-space:nowrap}
+.admin .judge-module .form output.error,.admin .assignment-form output.error{color:#b14d4d}
+@media(max-width:1050px){
+  .admin .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .admin .judge-setup-grid,.admin .judge-data-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .admin .judges-heading{align-items:flex-start;flex-direction:column}
+  .admin .judge-module,.admin .judge-data-card,.admin .assignment-list,.admin .audit-panel{padding:17px}
+  .admin .audit-list{grid-template-columns:1fr;max-height:300px}
+  .admin .activity-item{align-items:flex-start}
+}
+@media(max-width:520px){
+  .admin .judge-form,.admin .assignment-form{grid-template-columns:1fr}
+  .admin .judge-form>label.full,.admin .assignment-form>label.full{grid-column:auto}
+  .admin .judge-row,.admin .assignment-row{align-items:flex-start}
+  .admin .activity-item{gap:8px}
+  .admin .activity-item time{max-width:105px;white-space:normal}
+}
