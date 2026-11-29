@@ -1508,3 +1508,19 @@ body.admin{
   font:600 11px/1.5 Manrope,sans-serif;
   text-align:center;
 }
+
+
+/* Public entries gallery: filters and visible review outcomes */
+.public-gallery-filters{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) auto;align-items:end;gap:12px;margin:-7px 0 24px;padding:15px 16px;background:#fff;border:1px solid #e2eaf1;border-radius:12px;box-shadow:0 8px 24px #173b3508}
+.public-gallery-filters label{display:grid;gap:6px;min-width:0}
+.public-gallery-filters label span{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#718398}
+.public-gallery-filters select{width:100%;height:40px;min-width:0;padding:0 34px 0 12px;border:1px solid #d6e2ec;border-radius:8px;background:#f9fbfd;color:#23415f;font-size:11px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23566f88' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.public-gallery-filters button{height:40px;padding:0 15px;border:1px solid #d6e2ec;border-radius:8px;background:#fff;color:#315a7c;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.public-gallery-filters button:hover{background:#f1f7fb;border-color:#b9d3e5}
+.gallery-image{overflow:hidden}
+.gallery-rejected-stamp{position:absolute;top:15px;right:13px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:2px solid #fff;border-radius:5px;background:#b42318;color:#fff;font:800 10px/1 Manrope,sans-serif;letter-spacing:1.1px;box-shadow:0 3px 12px #5b0d0d45;transform:rotate(5deg)}
+.dialog-art{position:relative}
+.dialog-rejected-stamp{top:18px;right:18px;font-size:12px;padding:9px 13px}
+.dialog-rejected-label{color:#b42318;font:800 13px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:760px){.public-gallery-filters{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.public-gallery-filters button{grid-column:1/-1;width:100%}}
+@media(max-width:420px){.public-gallery-filters{grid-template-columns:1fr}.public-gallery-filters button{grid-column:auto}}
