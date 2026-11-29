@@ -1423,3 +1423,31 @@ body.admin{
   #reviewerIdentity{max-width:none}
   .reviewer-identity-name{max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+
+/* Reviewer card: five-star personal rating strip. Filled stars show this
+   reviewer's own score; all five remain visible before a rating is submitted. */
+.reviewer-card-meta{
+  min-height:25px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+}
+.reviewer-card-star-strip{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  min-height:25px;
+  white-space:nowrap;
+}
+.reviewer-card-star{
+  display:inline-block;
+  color:#d7dce1;
+  font-size:20px;
+  line-height:1;
+  transition:color .15s ease;
+}
+.reviewer-card-star.is-lit{
+  color:#c79a36;
+}
