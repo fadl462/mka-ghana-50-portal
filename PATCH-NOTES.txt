@@ -40,3 +40,26 @@ Validation:
 Deployment:
 - This is a complete project ZIP. Extract it and deploy through the existing Cloudflare Workers workflow.
 - No D1 migration is required for this visual update.
+
+
+MKA Ghana @ 50 — Reviewer gallery rating and card refinement
+
+Updated files:
+- public/judges.js
+- public/styles.css
+
+Changes:
+- Replaced reviewer-count labels on gallery cards with the combined rating in bold (for example, 4/5).
+- Kept the five-star indicator; stars fill according to the rounded combined score, while unrated entries retain five grey stars.
+- Moved the rejected status onto the artwork as a red REJECTED stamp and removed the separate rejection message below the artwork.
+- Standardised every gallery action button to read “Review entry”, including entries already reviewed by the signed-in reviewer.
+- Added a clean artwork-unavailable placeholder if an artwork file cannot be retrieved, rather than showing a broken-image icon or raw alt text.
+
+Notes:
+- The combined rating is calculated from all submitted reviewer assessments; the review count is not shown on the cards.
+- No database schema, migration, authentication or backend evaluation logic was changed.
+- The unavailable-artwork treatment is a front-end fallback. If the original object is missing from R2, the source image itself must be restored separately.
+
+Deployment:
+- Replace the project files with this complete ZIP and deploy through the existing Cloudflare workflow.
+- No D1 migration is required.

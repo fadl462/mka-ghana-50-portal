@@ -1455,3 +1455,56 @@ body.admin{
 /* Shared assessment indicator on reviewer entry cards */
 .reviewer-card-star-group{display:inline-flex;align-items:center;gap:8px;min-height:25px}
 .reviewer-card-review-count{font-size:11px;line-height:1.2;color:#718096;white-space:nowrap}
+
+
+/* Reviewer gallery refinements: shared score, rejection stamp and stable action label. */
+.reviewer-card-star-group{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:25px;
+}
+.reviewer-card-rating-value{
+  color:#173f64;
+  font:800 12px/1 Manrope,sans-serif;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.reviewer-entry-card .gallery-image{
+  position:relative;
+  overflow:hidden;
+}
+.reviewer-rejected-stamp{
+  position:absolute;
+  top:12px;
+  right:10px;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 9px;
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:4px;
+  background:#b42332;
+  color:#fff;
+  font:800 9px/1 Manrope,sans-serif;
+  letter-spacing:.11em;
+  box-shadow:0 3px 10px rgba(65,10,18,.2);
+  transform:rotate(3deg);
+}
+.reviewer-image-error{
+  display:none!important;
+}
+.gallery-image.reviewer-image-unavailable::after{
+  content:"Artwork preview unavailable";
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:absolute;
+  inset:0;
+  padding:20px;
+  color:#8292a0;
+  background:#eef2f5;
+  font:600 11px/1.5 Manrope,sans-serif;
+  text-align:center;
+}
