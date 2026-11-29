@@ -1140,8 +1140,6 @@ body.admin{
 @media(max-width:900px){.admin .sample-data-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.admin .sample-data-controls{align-items:stretch;flex-direction:column}.admin .sample-data-controls .settings-field{max-width:none}.admin .danger-button{width:100%}.admin .sample-data-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-
-
 /* Reviewer Room: refined account controls and integrated gallery filters. */
 .reviewer-site-header{
   min-height:78px;
@@ -1294,4 +1292,73 @@ body.admin{
   .reviewer-nav #reviewerIdentity{max-width:104px;overflow:hidden;text-overflow:ellipsis}
   .reviewer-nav #judgeLogout{min-width:68px;font-size:9px}
   .reviewer-toolbar-bottom select{min-width:112px}
+}
+
+
+
+/* Reviewer identity and per-reviewer rating clarity. */
+.reviewer-nav #reviewerIdentity{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  white-space:normal;
+  color:#36536d;
+}
+.reviewer-identity-name{
+  color:#173f64;
+  font:700 11px/1.25 Manrope,sans-serif;
+}
+.reviewer-identity-email{
+  color:#73889a;
+  font:500 10px/1.25 Manrope,sans-serif;
+}
+.reviewer-identity-status{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 8px;
+  border:1px solid #d6eadf;
+  border-radius:999px;
+  background:#edf7f1;
+  color:#26734b;
+  font:700 9px/1 Manrope,sans-serif;
+  white-space:nowrap;
+}
+.reviewer-identity-status::before{
+  content:"";
+  width:6px;height:6px;border-radius:50%;
+  background:#38a56c;
+}
+.reviewer-card-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.reviewer-card-meta .reviewer-done,
+.reviewer-card-meta .reviewer-pending{
+  max-width:100%;
+  white-space:normal;
+}
+.reviewer-card-rating-summary{
+  color:#60788d;
+  font:700 10px/1.3 Manrope,sans-serif;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .reviewer-nav #reviewerIdentity{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    max-width:180px;
+  }
+  .reviewer-identity-name{font-size:9px}
+  .reviewer-identity-email{font-size:8px}
+  .reviewer-identity-status{font-size:8px;padding:4px 7px}
+}
+@media(max-width:480px){
+  .reviewer-nav #reviewerIdentity{max-width:118px}
+  .reviewer-identity-email{max-width:112px;overflow:hidden;text-overflow:ellipsis}
 }
