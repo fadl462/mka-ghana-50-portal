@@ -69,58 +69,8 @@ if(p==='/api/judge/session'&&req.method==='POST'){
  return json({token:await tokenSign(refreshed,env.SESSION_SECRET),user:{sub:active.id,email:active.email,name:active.display_name,role:active.role}});
 }
 if(p==='/api/admin/me')return json({user:{name:user.name,email:user.email,role:user.role}});
-if(p==='/api/admin/sample-data/summary'&&req.method==='GET'){
- if(user.role!=='super_admin')return fail('Super administrator only.',403);
- const count=async sql=>Number((await env.DB.prepare(sql).first())?.n||0);
- const [participants,submissions,evaluations,assignments,feedback,files]=await Promise.all([
-  count('SELECT COUNT(*) n FROM participants'),
-  count('SELECT COUNT(*) n FROM submissions'),
-  count('SELECT COUNT(*) n FROM evaluations'),
-  count('SELECT COUNT(*) n FROM judge_assignments'),
-  count('SELECT COUNT(*) n FROM reviewer_feedback'),
-  count("SELECT COUNT(*) n FROM submissions WHERE file_key IS NOT NULL AND file_key!=''")
- ]);
- const revisions=await count('SELECT COUNT(*) n FROM reviewer_assessment_revisions');
- const rejections=await count('SELECT COUNT(*) n FROM reviewer_rejections');
- const likes=await count('SELECT COUNT(*) n FROM submission_likes');
- const total=participants+submissions+evaluations+assignments+feedback+files+revisions+rejections+likes;
- return json({hasData:total>0,counts:{participants,submissions,evaluations,assignments,feedback,files,revisions,rejections,likes}});
-}
-if(p==='/api/admin/sample-data/clear'&&req.method==='POST'){
- if(user.role!=='super_admin')return fail('Super administrator only.',403);
- const body=await req.json().catch(()=>({}));
- if(body.confirmation!=='CLEAR TEST DATA')return fail('Type CLEAR TEST DATA exactly to confirm this operation.',400);
- const fileRows=await env.DB.prepare("SELECT file_key FROM submissions WHERE file_key IS NOT NULL AND file_key!=''").all();
- const fileKeys=[...new Set((fileRows.results||[]).map(x=>x.file_key).filter(Boolean))];
- const count=async sql=>Number((await env.DB.prepare(sql).first())?.n||0);
- const [participants,submissions,evaluations,assignments,feedback]=await Promise.all([
-  count('SELECT COUNT(*) n FROM participants'),count('SELECT COUNT(*) n FROM submissions'),
-  count('SELECT COUNT(*) n FROM evaluations'),count('SELECT COUNT(*) n FROM judge_assignments'),
-  count('SELECT COUNT(*) n FROM reviewer_feedback')
- ]);
- const statements=[
-  env.DB.prepare('DELETE FROM reviewer_assessment_revisions'),
-  env.DB.prepare('DELETE FROM reviewer_rejections'),
-  env.DB.prepare('DELETE FROM reviewer_feedback'),
-  env.DB.prepare('DELETE FROM submission_likes'),
-  env.DB.prepare('DELETE FROM evaluations'),
-  env.DB.prepare('DELETE FROM judge_assignments'),
-  env.DB.prepare('DELETE FROM submissions'),
-  env.DB.prepare('DELETE FROM participants'),
-  env.DB.prepare("DELETE FROM audit_logs WHERE entity_type IN ('submission','participant','evaluation','judge_assignment')"),
-  env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,'clear_sample_data','system',null,JSON.stringify({participants,submissions,evaluations,assignments,files:fileKeys.length}))
- ];
- await env.DB.batch(statements);
- let fileCleanupFailures=0;
- for(let i=0;i<fileKeys.length;i+=40){
-  const batch=fileKeys.slice(i,i+40);
-  const results=await Promise.allSettled(batch.map(key=>env.FILES.delete(key)));
-  fileCleanupFailures+=results.filter(x=>x.status==='rejected').length;
- }
- return json({ok:true,deleted:{participants,submissions,evaluations,assignments,feedback,files:fileKeys.length},fileCleanupFailures});
-}
-if(p==='/api/admin/overview'){const q=async sql=>(await env.DB.prepare(sql).first()).n;return json({participants:await q('SELECT COUNT(*) n FROM participants'),submissions:await q("SELECT COUNT(*) n FROM submissions WHERE status!='withdrawn'"),pending:await q("SELECT COUNT(*) n FROM submissions WHERE status IN ('received','under_review')"),shortlisted:await q("SELECT COUNT(*) n FROM submissions WHERE status='shortlisted'"),evaluations:await q('SELECT COUNT(*) n FROM evaluations')})}
-if(p==='/api/admin/submissions'){const r=await env.DB.prepare("SELECT s.*,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,p.guardian_name,p.guardian_phone FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE s.status!='withdrawn' ORDER BY s.created_at DESC").all();return json({submissions:r.results})}
+if(p==='/api/admin/overview'){const q=async sql=>(await env.DB.prepare(sql).first()).n;return json({participants:await q('SELECT COUNT(*) n FROM participants'),submissions:await q('SELECT COUNT(*) n FROM submissions'),pending:await q("SELECT COUNT(*) n FROM submissions WHERE status IN ('received','under_review')"),shortlisted:await q("SELECT COUNT(*) n FROM submissions WHERE status='shortlisted'"),evaluations:await q('SELECT COUNT(*) n FROM evaluations'),withdrawn:await q("SELECT COUNT(*) n FROM submissions WHERE status='withdrawn'")})}
+if(p==='/api/admin/submissions'){const r=await env.DB.prepare('SELECT s.*,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,p.guardian_name,p.guardian_phone FROM submissions s JOIN participants p ON p.id=s.participant_id ORDER BY s.created_at DESC').all();return json({submissions:r.results})}
 if(p.startsWith('/api/admin/file/')){const id=p.split('/').pop(),x=await env.DB.prepare('SELECT file_key,file_name,file_type FROM submissions WHERE id=?').bind(id).first();if(!x)return fail('Not found.',404);const o=await env.FILES.get(x.file_key);return o?new Response(o.body,{headers:{'content-type':x.file_type,'content-disposition':`inline; filename="${x.file_name}"`,'cache-control':'private,no-store'}}):fail('File not found.',404)}
 if(p.startsWith('/api/admin/submissions/')&&p.endsWith('/status')&&req.method==='PATCH'){if(!['super_admin','competition_admin','secretary'].includes(user.role))return fail('Insufficient permissions.',403);const id=p.split('/')[4],b=await req.json();if(!['received','under_review','shortlisted','not_shortlisted'].includes(b.status))return fail('Invalid status.');await env.DB.prepare('UPDATE submissions SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(b.status,id).run();await env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,'update_status','submission',id,b.status).run();return json({ok:true})}
 if(p==='/api/admin/settings'&&req.method==='GET')return json({settings:await settings(env)});
@@ -132,30 +82,54 @@ if(p==='/api/admin/assignments'&&req.method==='POST'){if(!['super_admin','compet
 if(p.startsWith('/api/admin/assignments/')&&req.method==='DELETE'){if(!['super_admin','competition_admin','secretary'].includes(user.role))return fail('Insufficient permissions.',403);const id=p.split('/').pop(),a=await env.DB.prepare('SELECT id,submission_id FROM judge_assignments WHERE id=?').bind(id).first();if(!a)return fail('Assignment not found.',404);await env.DB.prepare('DELETE FROM judge_assignments WHERE id=?').bind(id).run();await env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,'remove_judge_assignment','submission',a.submission_id,'Removed assignment '+id).run();return json({ok:true})}
 if(p==='/api/admin/audit'){const r=await env.DB.prepare('SELECT a.action,a.entity_type,a.entity_id,a.details,a.created_at,u.display_name actor_name FROM audit_logs a LEFT JOIN admin_users u ON u.id=a.actor_id ORDER BY a.created_at DESC LIMIT 40').all();return json({events:r.results})}
 if(p==='/api/judge/entries'){
- const [subs,evals,feedback,rejections]=await Promise.all([
+ const [subs,evals,feedback,rejections,revisionsResult]=await Promise.all([
   env.DB.prepare("SELECT s.id,s.reference_code,s.title,s.rationale,s.status,s.file_name,s.file_type,s.created_at,COALESCE(s.official_decision,'pending') AS official_decision,p.full_name FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE s.status!='withdrawn' ORDER BY s.created_at ASC").all(),
-  env.DB.prepare("SELECT e.submission_id,e.judge_id,e.originality,e.relevance,e.symbolism,e.visual_quality,e.versatility,e.comments,e.total_score,e.submitted_at,u.display_name AS reviewer_name FROM evaluations e LEFT JOIN admin_users u ON u.id=e.judge_id").all(),
+  env.DB.prepare("SELECT e.submission_id,e.judge_id,e.originality,e.relevance,e.symbolism,e.visual_quality,e.versatility,e.comments,e.total_score,e.review_reason,e.overwrite_reason,e.submitted_at,u.display_name AS reviewer_name FROM evaluations e LEFT JOIN admin_users u ON u.id=e.judge_id").all(),
   env.DB.prepare("SELECT submission_id,judge_id,message,visibility,notification_status,updated_at FROM reviewer_feedback").all(),
-  env.DB.prepare("SELECT submission_id,judge_id FROM reviewer_rejections").all()
+  env.DB.prepare("SELECT submission_id,judge_id FROM reviewer_rejections").all(),
+  env.DB.prepare("SELECT r.id,r.submission_id,r.judge_id,r.previous_total_score,r.previous_comments,r.reason,r.revised_at,u.display_name AS reviewer_name FROM reviewer_assessment_revisions r LEFT JOIN admin_users u ON u.id=r.judge_id ORDER BY r.revised_at DESC").all()
  ]);
  const entries=(subs.results||[]).map(s=>{
   const reviews=(evals.results||[]).filter(e=>e.submission_id===s.id).map(e=>({...e}));
   const mine=reviews.find(e=>e.judge_id===user.sub)||null;
   const fb=(feedback.results||[]).find(f=>f.submission_id===s.id&&f.judge_id===user.sub)||null;
   const rejected=(rejections.results||[]).filter(r=>r.submission_id===s.id);
+  const revisions=(revisionsResult.results||[]).filter(r=>r.submission_id===s.id);
   const avg=reviews.length?reviews.reduce((n,e)=>n+Number(e.total_score||0),0)/reviews.length:null;
-  return {...s,reviews,my_review:mine,my_feedback:fb,average_score:avg,is_rejected:rejected.length?1:0,my_rejection:rejected.some(r=>r.judge_id===user.sub)?1:0,rejection_count:rejected.length};
+  return {...s,reviews,my_review:mine,my_feedback:fb,average_score:avg,revisions,is_rejected:rejected.length?1:0,my_rejection:rejected.some(r=>r.judge_id===user.sub)?1:0,rejection_count:rejected.length};
  });
  return json({entries});
 }
 if(p==='/api/judge/rejection'&&req.method==='POST'){const b=await req.json(),sid=clean(b.submissionId,80),rejected=b.rejected===true;if(!sid)return fail('Submission is required.');const live=await env.DB.prepare("SELECT id FROM submissions WHERE id=? AND status!='withdrawn'").bind(sid).first();if(!live)return fail('Entry not found or withdrawn.',404);if(rejected)await env.DB.prepare('INSERT OR IGNORE INTO reviewer_rejections(submission_id,judge_id) VALUES(?,?)').bind(sid,user.sub).run();else await env.DB.prepare('DELETE FROM reviewer_rejections WHERE submission_id=? AND judge_id=?').bind(sid,user.sub).run();const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM reviewer_rejections WHERE submission_id=?').bind(sid).first();await env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,rejected?'reviewer_reject_entry':'reviewer_withdraw_rejection','submission',sid,rejected?'Entry marked rejected by reviewer':'Reviewer withdrew their rejection').run();return json({ok:true,isRejected:Number(count?.n||0)>0,rejectionCount:Number(count?.n||0)})}
 if(p.startsWith('/api/judge/file/')){const id=p.split('/').pop();const x=await env.DB.prepare("SELECT file_key,file_name,file_type FROM submissions WHERE id=? AND status!='withdrawn'").bind(id).first(),o=x&&await env.FILES.get(x.file_key);return o?new Response(o.body,{headers:{'content-type':x.file_type,'cache-control':'private,no-store'}}):fail('File not found.',404)}
-if(p==='/api/judge/evaluate'&&req.method==='POST'){const b=await req.json(),live=await env.DB.prepare("SELECT 1 FROM submissions WHERE id=? AND status!='withdrawn'").bind(b.submissionId).first();if(!live)return fail('Withdrawn entries cannot be evaluated.',409);const v=['originality','relevance','symbolism','visualQuality','versatility'].map(k=>Number(b[k]));if(v.some(x=>!Number.isFinite(x)||x<0||x>100))return fail('Scores must be between 0 and 100.');const total=v[0]*.25+v[1]*.25+v[2]*.2+v[3]*.15+v[4]*.15;await env.DB.prepare('INSERT INTO evaluations(id,submission_id,judge_id,originality,relevance,symbolism,visual_quality,versatility,comments,total_score) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(submission_id,judge_id) DO UPDATE SET originality=excluded.originality,relevance=excluded.relevance,symbolism=excluded.symbolism,visual_quality=excluded.visual_quality,versatility=excluded.versatility,comments=excluded.comments,total_score=excluded.total_score,submitted_at=CURRENT_TIMESTAMP').bind(uid(),b.submissionId,user.sub,...v,clean(b.comments,1200),total).run();return json({ok:true,total:Math.round(total*100)/100})}
+if(p==='/api/judge/evaluate'&&req.method==='POST'){
+ const b=await req.json(),sid=clean(b.submissionId,80);
+ const live=await env.DB.prepare("SELECT 1 FROM submissions WHERE id=? AND status!='withdrawn'").bind(sid).first();
+ if(!live)return fail('Withdrawn entries cannot be evaluated.',409);
+ const v=['originality','relevance','symbolism','visualQuality','versatility'].map(k=>Number(b[k]));
+ if(v.some(x=>!Number.isFinite(x)||x<0||x>100))return fail('Scores must be between 0 and 100.');
+ const total=v[0]*.25+v[1]*.25+v[2]*.2+v[3]*.15+v[4]*.15;
+ const prior=await env.DB.prepare('SELECT id,total_score,comments FROM evaluations WHERE submission_id=? AND judge_id=?').bind(sid,user.sub).first();
+ const otherCount=await env.DB.prepare('SELECT COUNT(*) AS n FROM evaluations WHERE submission_id=? AND judge_id<>?').bind(sid,user.sub).first();
+ const reason=clean(b.reviewReason||b.overwriteReason,1200);
+ if((prior||Number(otherCount?.n||0)>0)&&!reason)return fail('A reason is required when adding an assessment to an entry that has already been reviewed.');
+ if(prior){
+  await env.DB.batch([
+   env.DB.prepare('INSERT INTO reviewer_assessment_revisions(id,submission_id,judge_id,previous_total_score,previous_comments,reason) VALUES(?,?,?,?,?,?)').bind(uid(),sid,user.sub,Number(prior.total_score||0),prior.comments||'',reason),
+   env.DB.prepare('UPDATE evaluations SET originality=?,relevance=?,symbolism=?,visual_quality=?,versatility=?,comments=?,total_score=?,review_reason=?,overwrite_reason=?,submitted_at=CURRENT_TIMESTAMP WHERE submission_id=? AND judge_id=?').bind(...v,clean(b.comments,1200),total,reason,reason,sid,user.sub)
+  ]);
+ }else{
+  await env.DB.prepare('INSERT INTO evaluations(id,submission_id,judge_id,originality,relevance,symbolism,visual_quality,versatility,comments,total_score,review_reason) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),sid,user.sub,...v,clean(b.comments,1200),total,reason||null).run();
+ }
+ await env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,prior?'update_reviewer_assessment':'add_reviewer_assessment','submission',sid,prior?'Reviewer updated their assessment. Reason: '+reason:(reason?'Independent assessment added. Reason: '+reason:'Initial reviewer assessment added.')).run();
+ const summary=await env.DB.prepare('SELECT COUNT(*) AS reviewer_count,AVG(total_score) AS average_score FROM evaluations WHERE submission_id=?').bind(sid).first();
+ return json({ok:true,total:Math.round(total*100)/100,reviewerCount:Number(summary?.reviewer_count||0),averageScore:Number(summary?.average_score||0)});
+}
 if(p==='/api/judge/feedback'&&req.method==='POST'){const b=await req.json(),sid=clean(b.submissionId,80),message=clean(b.message,1600),publish=b.publish===true;if(!sid||!message)return fail('Enter feedback before saving.');const target=await env.DB.prepare("SELECT s.id,s.reference_code,s.title,p.full_name,p.email FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE s.id=? AND s.status!='withdrawn'").bind(sid).first();if(!target)return fail('Entry not found.',404);const prior=await env.DB.prepare('SELECT id,message,visibility,notification_status FROM reviewer_feedback WHERE submission_id=? AND judge_id=?').bind(sid,user.sub).first(),nowPublished=publish?'published':'private';await env.DB.prepare("INSERT INTO reviewer_feedback(id,submission_id,judge_id,message,visibility,notification_status) VALUES(?,?,?,?,?,'not_sent') ON CONFLICT(submission_id,judge_id) DO UPDATE SET message=excluded.message,visibility=excluded.visibility,updated_at=CURRENT_TIMESTAMP").bind(prior?.id||uid(),sid,user.sub,message,nowPublished).run();let emailSent=false,emailStatus='not_sent';const shouldNotify=publish&&(!prior||prior.visibility!=='published'||prior.message!==message||prior.notification_status!=='sent');if(shouldNotify){if(env.RESEND_API_KEY&&env.EMAIL_FROM){const trackUrl=new URL('/track',u.origin).toString();const subject='New feedback on your MKA Ghana 50th Anniversary entry';const textBody='Dear Contestant,\n\nThank you for participating in the MKA Ghana 50th Anniversary competition. A reviewer has provided feedback on your submitted entry.\n\nYou can now view the feedback by visiting the Track Your Entry page: '+trackUrl+'\n\nPlease enter your submission reference and the email address you used during registration.\n\nYour submission reference: '+target.reference_code+'\n\nThank you for being part of this celebration.\nMKA Ghana 50th Anniversary Competition Team';try{const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'Authorization':'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.EMAIL_FROM,to:[target.email],subject,text:textBody})});if(mail.ok){emailSent=true;emailStatus='sent'}else{emailStatus='failed'}}catch{emailStatus='failed'}}else{emailStatus='not_configured'}await env.DB.prepare('UPDATE reviewer_feedback SET notification_status=?,email_sent_at=? WHERE submission_id=? AND judge_id=?').bind(emailStatus,emailSent?new Date().toISOString():null,sid,user.sub).run()}await env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,publish?'publish_contestant_feedback':'save_private_feedback','submission',sid,publish?'Contestant feedback published; email '+emailStatus:'Private reviewer feedback saved').run();return json({ok:true,visibility:nowPublished,emailSent,emailStatus})}
 if(p==='/api/admin/rankings'){const r=await env.DB.prepare("SELECT s.id,s.reference_code,s.title,s.status,COALESCE(s.official_decision,'pending') official_decision,COUNT(e.id) judge_count,ROUND(AVG(e.total_score),2) average_score,ROUND(MIN(e.total_score),2) lowest_score,ROUND(MAX(e.total_score),2) highest_score FROM submissions s LEFT JOIN evaluations e ON e.submission_id=s.id WHERE s.status!='withdrawn' GROUP BY s.id ORDER BY average_score DESC,s.created_at ASC").all();return json({rankings:r.results})}
 if(p.startsWith('/api/admin/results/')&&req.method==='PATCH'){if(!['super_admin','competition_admin'].includes(user.role))return fail('Only the super administrator or competition administrator can approve official results.',403);const id=p.split('/').pop(),b=await req.json(),allowed=['pending','winner','runner_up','finalist','not_selected'];if(!allowed.includes(b.decision))return fail('Invalid official decision.');const x=await env.DB.prepare("SELECT id,status FROM submissions WHERE id=?").bind(id).first();if(!x||x.status==='withdrawn')return fail('Entry not found or withdrawn.',404);await env.DB.prepare("UPDATE submissions SET official_decision=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(b.decision,id).run();await env.DB.prepare("INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)").bind(uid(),user.sub,'official_result_decision','submission',id,b.decision).run();return json({ok:true,decision:b.decision})}
 if(p==='/api/admin/results/export.csv'){const r=await env.DB.prepare("SELECT s.reference_code,s.title,s.status,COALESCE(s.official_decision,'pending') official_decision,COUNT(e.id) judge_count,ROUND(AVG(e.total_score),2) average_score,ROUND(MIN(e.total_score),2) lowest_score,ROUND(MAX(e.total_score),2) highest_score,s.created_at FROM submissions s LEFT JOIN evaluations e ON e.submission_id=s.id WHERE s.status!='withdrawn' GROUP BY s.id ORDER BY average_score DESC,s.created_at ASC").all(),cols=['reference_code','title','status','official_decision','judge_count','average_score','lowest_score','highest_score','created_at'],esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...(r.results||[]).map(x=>cols.map(c=>esc(x[c])).join(','))].join('\\r\\n');return new Response(csv,{headers:{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename=mka50-official-results.csv','cache-control':'private,no-store'}})}
-if(p==='/api/admin/export.csv'){const r=await env.DB.prepare("SELECT s.reference_code,s.title,s.status,s.created_at,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,s.file_name FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE s.status!='withdrawn'").all(),cols=['reference_code','title','status','created_at','full_name','email','phone','region','category','file_name'],esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...(r.results||[]).map(x=>cols.map(c=>esc(x[c])).join(','))].join('\r\n');return new Response(csv,{headers:{'content-type':'text/csv','content-disposition':'attachment; filename=mka50-submissions.csv'}})}
+if(p==='/api/admin/export.csv'){const r=await env.DB.prepare('SELECT s.reference_code,s.title,s.status,s.created_at,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,s.file_name FROM submissions s JOIN participants p ON p.id=s.participant_id').all(),cols=['reference_code','title','status','created_at','full_name','email','phone','region','category','file_name'],esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...(r.results||[]).map(x=>cols.map(c=>esc(x[c])).join(','))].join('\r\n');return new Response(csv,{headers:{'content-type':'text/csv','content-disposition':'attachment; filename=mka50-submissions.csv'}})}
 }
 return fail('Endpoint not found.',404)}
 async function servePage(path,env){

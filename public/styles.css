@@ -1451,3 +1451,7 @@ body.admin{
 .reviewer-card-star.is-lit{
   color:#c79a36;
 }
+
+/* Shared assessment indicator on reviewer entry cards */
+.reviewer-card-star-group{display:inline-flex;align-items:center;gap:8px;min-height:25px}
+.reviewer-card-review-count{font-size:11px;line-height:1.2;color:#718096;white-space:nowrap}
