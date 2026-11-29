@@ -110,29 +110,35 @@ $('#reviewForm').onsubmit=async e=>{
  b.disabled=true;b.textContent='Saving…';
  try{
   const saved=await api('/api/judge/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
-  const savedReview={judge_id:reviewerId,total_score:Number(saved.total??rating*20),comments:'',review_reason:reason,overwrite_reason:reason};
-  const current=allEntries.find(x=>x.id===data.submissionId);
+  const current=allEntries.find(x=>x.id===data.submissionId)||activeEntry;
   if(current){
-   const otherReviews=(current.reviews||[]).filter(r=>r.judge_id!==reviewerId);
+   const savedReview={judge_id:saved.judgeId||reviewerId,total_score:Number(saved.total??rating*20),comments:'',review_reason:reason||null,overwrite_reason:reason||null,reviewer_name:current.my_review?.reviewer_name||'You'};
+   const otherReviews=(current.reviews||[]).filter(r=>r.judge_id!==savedReview.judge_id);
    current.reviews=[...otherReviews,savedReview];
    current.my_review=savedReview;
-   current.average_score=Number(saved.averageScore??saved.total??rating*20);
-   renderGallery();
-  }
-  msg($('#reviewSaveMsg'),'Your assessment has been saved and shared with the reviewer team.');
-  try{await load()}catch(refreshError){/* Keep the confirmed saved rating visible if the follow-up refresh is temporarily unavailable. */}
-  activeEntry=allEntries.find(x=>x.id===data.submissionId)||current;
-  if(activeEntry){
-   renderGallery();renderShared(activeEntry);
-   $('#dialogStatus').textContent=renderSharedSummary(activeEntry);
+   current.average_score=Number(saved.averageScore??(current.reviews.reduce((sum,r)=>sum+Number(r.total_score||0),0)/current.reviews.length));
+   allEntries=allEntries.map(x=>x.id===current.id?current:x);
+   activeEntry=current;
+   renderGallery();renderShared(current);
+   $('#dialogStatus').textContent=renderSharedSummary(current);
    $('#scoreHeading').textContent='Update your rating';
-   $('#overwriteWrap').classList.toggle('hidden',!hasAnyReview(activeEntry));
+   $('#overwriteWrap').classList.toggle('hidden',!hasAnyReview(current));
    $('#reviewReasonLabel').textContent='Reason for updating your previous rating';
    $('#reviewReasonHelp').textContent='Required when changing your previous rating. Previous scores are retained in the review history.';
    f.elements.overwriteReason.value='';
    renderStarPicker(rating);
+   updateEntryNavigation();
   }
- }catch(err){msg($('#reviewSaveMsg'),err.message,true)}
+  msg($('#reviewSaveMsg'),'Your assessment has been saved and shared with the reviewer team.');
+  // Reconcile with the database without making the successful save depend on this refresh.
+  try{
+   const fresh=await api('/api/judge/entries');
+   allEntries=fresh.entries||[];
+   activeEntry=allEntries.find(x=>x.id===data.submissionId)||current||activeEntry;
+   renderGallery();
+   if(activeEntry){renderShared(activeEntry);$('#dialogStatus').textContent=renderSharedSummary(activeEntry);renderStarPicker(rating);updateEntryNavigation()}
+  }catch(refreshError){/* Keep the confirmed saved rating visible when a follow-up refresh is unavailable. */}
+ }catch(err){msg($('#reviewSaveMsg'),err.message||'The rating could not be saved. Please try again.',true)}
  finally{b.disabled=false;b.textContent=hasMyReview(activeEntry)?'Update rating':'Save rating'}
 };
 $('#contestantFeedbackForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]'),message=f.elements.message.value.trim();if(!message){msg($('#contestantFeedbackMsg'),'No comment entered. Your rating can be saved without contestant feedback.');return}b.disabled=true;b.textContent='Publishing…';try{const r=await api('/api/judge/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({submissionId:activeEntry.id,message,publish:true})});msg($('#contestantFeedbackMsg'),r.emailSent?'Feedback published and email notification sent.':'Feedback published.');$('#contestantFeedbackState').textContent='Published to contestant'}catch(err){msg($('#contestantFeedbackMsg'),err.message,true)}finally{b.disabled=false;b.textContent='Publish feedback'}};
