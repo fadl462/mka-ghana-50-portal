@@ -58,6 +58,19 @@
     </section>
     <div class="settings-actions"><div><strong>Save your changes</strong><small>Updates take effect after they are saved.</small></div><div class="settings-action-controls"><output id="settingsMsg" aria-live="polite"></output><button class="btn dark" type="submit"><span>Save settings</span><b>→</b></button></div></div>
   </form>
+  <section id="sampleDataSection" class="settings-section sample-data-section hidden" aria-labelledby="sampleDataHeading">
+    <div class="settings-section-heading"><span class="settings-section-icon sample-danger-icon">!</span><div><h3 id="sampleDataHeading">Competition data management</h3><p>Remove test participants and sample entries before the official competition begins.</p></div></div>
+    <div class="sample-data-warning"><strong>This action permanently deletes ALL participant and submission records currently stored.</strong><span>The system cannot reliably distinguish sample entries from genuine entries. Use this one-time cleanup only before the official competition opens. Judge accounts, the Super Admin account, reviewer access and competition settings will be preserved.</span></div>
+    <div class="sample-data-counts" id="sampleDataCounts" aria-live="polite"><span>Loading sample-data summary…</span></div>
+    <div class="sample-data-controls">
+      <label class="settings-field">Type <strong>CLEAR TEST DATA</strong> to confirm
+        <input id="sampleDataConfirmation" type="text" autocomplete="off" spellcheck="false" placeholder="CLEAR TEST DATA">
+      </label>
+      <button id="clearSampleDataButton" class="btn danger-button" type="button" disabled><span>Clear sample data</span><b>×</b></button>
+    </div>
+    <output id="sampleDataMsg" class="sample-data-message" aria-live="polite"></output>
+    <p class="sample-data-footnote">Sample artwork files stored in the competition bucket will also be removed. A system audit record of the cleanup will be retained.</p>
+  </section>
 </section><section id="judgesTab" class="panel hidden">
 <div class="judges-heading">
   <div><p class="eyebrow">REVIEW TEAM</p><h2>Judge management</h2><p class="muted">Manage reviewer accounts, allocate submissions and monitor review activity.</p></div>

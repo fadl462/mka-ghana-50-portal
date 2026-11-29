@@ -69,6 +69,56 @@ if(p==='/api/judge/session'&&req.method==='POST'){
  return json({token:await tokenSign(refreshed,env.SESSION_SECRET),user:{sub:active.id,email:active.email,name:active.display_name,role:active.role}});
 }
 if(p==='/api/admin/me')return json({user:{name:user.name,email:user.email,role:user.role}});
+if(p==='/api/admin/sample-data/summary'&&req.method==='GET'){
+ if(user.role!=='super_admin')return fail('Super administrator only.',403);
+ const count=async sql=>Number((await env.DB.prepare(sql).first())?.n||0);
+ const [participants,submissions,evaluations,assignments,feedback,files]=await Promise.all([
+  count('SELECT COUNT(*) n FROM participants'),
+  count('SELECT COUNT(*) n FROM submissions'),
+  count('SELECT COUNT(*) n FROM evaluations'),
+  count('SELECT COUNT(*) n FROM judge_assignments'),
+  count('SELECT COUNT(*) n FROM reviewer_feedback'),
+  count("SELECT COUNT(*) n FROM submissions WHERE file_key IS NOT NULL AND file_key!=''")
+ ]);
+ const revisions=await count('SELECT COUNT(*) n FROM reviewer_assessment_revisions');
+ const rejections=await count('SELECT COUNT(*) n FROM reviewer_rejections');
+ const likes=await count('SELECT COUNT(*) n FROM submission_likes');
+ const total=participants+submissions+evaluations+assignments+feedback+files+revisions+rejections+likes;
+ return json({hasData:total>0,counts:{participants,submissions,evaluations,assignments,feedback,files,revisions,rejections,likes}});
+}
+if(p==='/api/admin/sample-data/clear'&&req.method==='POST'){
+ if(user.role!=='super_admin')return fail('Super administrator only.',403);
+ const body=await req.json().catch(()=>({}));
+ if(body.confirmation!=='CLEAR TEST DATA')return fail('Type CLEAR TEST DATA exactly to confirm this operation.',400);
+ const fileRows=await env.DB.prepare("SELECT file_key FROM submissions WHERE file_key IS NOT NULL AND file_key!=''").all();
+ const fileKeys=[...new Set((fileRows.results||[]).map(x=>x.file_key).filter(Boolean))];
+ const count=async sql=>Number((await env.DB.prepare(sql).first())?.n||0);
+ const [participants,submissions,evaluations,assignments,feedback]=await Promise.all([
+  count('SELECT COUNT(*) n FROM participants'),count('SELECT COUNT(*) n FROM submissions'),
+  count('SELECT COUNT(*) n FROM evaluations'),count('SELECT COUNT(*) n FROM judge_assignments'),
+  count('SELECT COUNT(*) n FROM reviewer_feedback')
+ ]);
+ const statements=[
+  env.DB.prepare('DELETE FROM reviewer_assessment_revisions'),
+  env.DB.prepare('DELETE FROM reviewer_rejections'),
+  env.DB.prepare('DELETE FROM reviewer_feedback'),
+  env.DB.prepare('DELETE FROM submission_likes'),
+  env.DB.prepare('DELETE FROM evaluations'),
+  env.DB.prepare('DELETE FROM judge_assignments'),
+  env.DB.prepare('DELETE FROM submissions'),
+  env.DB.prepare('DELETE FROM participants'),
+  env.DB.prepare("DELETE FROM audit_logs WHERE entity_type IN ('submission','participant','evaluation','judge_assignment')"),
+  env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)').bind(uid(),user.sub,'clear_sample_data','system',null,JSON.stringify({participants,submissions,evaluations,assignments,files:fileKeys.length}))
+ ];
+ await env.DB.batch(statements);
+ let fileCleanupFailures=0;
+ for(let i=0;i<fileKeys.length;i+=40){
+  const batch=fileKeys.slice(i,i+40);
+  const results=await Promise.allSettled(batch.map(key=>env.FILES.delete(key)));
+  fileCleanupFailures+=results.filter(x=>x.status==='rejected').length;
+ }
+ return json({ok:true,deleted:{participants,submissions,evaluations,assignments,feedback,files:fileKeys.length},fileCleanupFailures});
+}
 if(p==='/api/admin/overview'){const q=async sql=>(await env.DB.prepare(sql).first()).n;return json({participants:await q('SELECT COUNT(*) n FROM participants'),submissions:await q("SELECT COUNT(*) n FROM submissions WHERE status!='withdrawn'"),pending:await q("SELECT COUNT(*) n FROM submissions WHERE status IN ('received','under_review')"),shortlisted:await q("SELECT COUNT(*) n FROM submissions WHERE status='shortlisted'"),evaluations:await q('SELECT COUNT(*) n FROM evaluations')})}
 if(p==='/api/admin/submissions'){const r=await env.DB.prepare("SELECT s.*,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,p.guardian_name,p.guardian_phone FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE s.status!='withdrawn' ORDER BY s.created_at DESC").all();return json({submissions:r.results})}
 if(p.startsWith('/api/admin/file/')){const id=p.split('/').pop(),x=await env.DB.prepare('SELECT file_key,file_name,file_type FROM submissions WHERE id=?').bind(id).first();if(!x)return fail('Not found.',404);const o=await env.FILES.get(x.file_key);return o?new Response(o.body,{headers:{'content-type':x.file_type,'content-disposition':`inline; filename="${x.file_name}"`,'cache-control':'private,no-store'}}):fail('File not found.',404)}

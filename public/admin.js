@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s);let token=localStorage.getItem('mka50token'),allSubmissions=[],allJudges=[];
+const $=s=>document.querySelector(s);let token=localStorage.getItem('mka50token'),allSubmissions=[],allJudges=[],isSuperAdmin=false;
 const msg=(el,t,e=false)=>{el.textContent=t;el.classList.toggle('error',e)};
 async function api(p,o={}){o.headers={...(o.headers||{}),...(token?{authorization:'Bearer '+token}:{})};const r=await fetch(p,o),d=r.headers.get('content-type')?.includes('application/json')?await r.json():await r.text();if(!r.ok)throw Error(d.error||'Request failed');return d}
 function signout(){token=null;localStorage.removeItem('mka50token');$('#login').classList.remove('hidden');$('#dashboard').classList.add('hidden');$('#adminAccount').classList.add('hidden')}
@@ -7,7 +7,7 @@ const adminPassword=$('#adminPassword'),toggleAdminPassword=$('#toggleAdminPassw
 const adminEmail=$('#adminEmail');if(adminEmail){adminEmail.value=sessionStorage.getItem('mka50adminEmail')||'';adminEmail.addEventListener('input',()=>sessionStorage.setItem('mka50adminEmail',adminEmail.value.trim()))}
 $('#loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])'),email=form.elements.email.value.trim().toLowerCase(),password=form.elements.password.value;sessionStorage.setItem('mka50adminEmail',email);button.disabled=true;button.textContent='Signing in…';msg($('#loginMsg'),'Checking your credentials…');try{const d=await api('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});token=d.token;localStorage.setItem('mka50token',token);form.elements.password.value='';await start()}catch(x){msg($('#loginMsg'),x.message||'Unable to sign in. Please try again.',true)}finally{button.disabled=false;button.textContent='Sign in'}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function start(){try{const d=await api('/api/admin/me');$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#adminAccount').classList.remove('hidden');$('#welcome').textContent=`Welcome back, ${d.user.name}. Here's your competition overview.`;
+async function start(){try{const d=await api('/api/admin/me');isSuperAdmin=d.user.role==='super_admin';const sampleSection=$('#sampleDataSection');if(sampleSection)sampleSection.classList.toggle('hidden',!isSuperAdmin);$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#adminAccount').classList.remove('hidden');$('#welcome').textContent=`Welcome back, ${d.user.name}. Here's your competition overview.`;
 const avatar=$('#adminAccount .account-avatar'),accountName=$('#adminAccount .account-copy span'),accountRole=$('#adminAccount .account-copy small');
 if(avatar)avatar.textContent=String(d.user.name||'A').trim().charAt(0).toUpperCase();
 if(accountName)accountName.textContent=d.user.name||'Administrator';
@@ -29,13 +29,47 @@ function activateAdminTab(name,updateUrl=false){
   });
   adminTabs.forEach(t=>$('#'+t+'Tab').classList.toggle('hidden',t!==tab));
   if(updateUrl&&location.hash!=='#'+tab)history.pushState({adminTab:tab},'',location.pathname+location.search+'#'+tab);
-  if(tab==='settings')loadSettings().catch(e=>msg($('#settingsMsg'),e.message,true));
+  if(tab==='settings'){loadSettings().catch(e=>msg($('#settingsMsg'),e.message,true));if(isSuperAdmin)loadSampleDataSummary().catch(e=>msg($('#sampleDataMsg'),e.message,true));}
   if(tab==='judges'){loadJudges().catch(e=>msg($('#judgeMsg'),e.message,true));loadAssignments().catch(e=>msg($('#assignmentMsg'),e.message,true));loadAudit().catch(e=>$('#auditList').textContent=e.message)}
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>activateAdminTab(b.dataset.tab,true)));
 window.addEventListener('popstate',()=>activateAdminTab(location.hash.slice(1),false));
 async function loadSettings(){const d=await api('/api/admin/settings'),f=$('#settingsForm');for(const [k,v] of Object.entries(d.settings))if(f.elements[k])f.elements[k].value=v}
 $('#settingsForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/settings',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});msg($('#settingsMsg'),'Settings saved.')}catch(x){msg($('#settingsMsg'),x.message,true)}};
+async function loadSampleDataSummary(){
+  if(!isSuperAdmin)return;
+  const d=await api('/api/admin/sample-data/summary');
+  const c=d.counts;
+  $('#sampleDataCounts').innerHTML=[
+    ['Participants',c.participants],['Submissions',c.submissions],['Evaluations',c.evaluations],
+    ['Judge assignments',c.assignments],['Reviewer feedback',c.feedback],['Artwork files',c.files]
+  ].map(([label,value])=>`<div class="sample-data-count"><strong>${Number(value||0).toLocaleString()}</strong><span>${label}</span></div>`).join('');
+  $('#clearSampleDataButton').disabled=!d.hasData||$('#sampleDataConfirmation').value.trim()!=='CLEAR TEST DATA';
+  if(!d.hasData)msg($('#sampleDataMsg'),'No sample competition records are currently stored.');
+}
+const sampleConfirmation=$('#sampleDataConfirmation'),clearSampleButton=$('#clearSampleDataButton');
+if(sampleConfirmation&&clearSampleButton){
+  sampleConfirmation.addEventListener('input',()=>{clearSampleButton.disabled=sampleConfirmation.value.trim()!=='CLEAR TEST DATA'});
+  clearSampleButton.addEventListener('click',async()=>{
+    if(!isSuperAdmin||sampleConfirmation.value.trim()!=='CLEAR TEST DATA')return;
+    const c=await api('/api/admin/sample-data/summary');
+    if(!c.hasData){msg($('#sampleDataMsg'),'There are no sample records to clear.');clearSampleButton.disabled=true;return}
+    const count=c.counts.submissions;
+    if(!confirm(`FINAL CONFIRMATION\\n\\nThis will permanently delete ALL currently stored participant and submission records (including ${count} submission(s)), evaluations, assignments, reviewer feedback and associated artwork files. The system cannot tell sample entries from genuine entries.\\n\\nJudge accounts, administrator accounts and competition settings will remain.\\n\\nContinue?`))return;
+    clearSampleButton.disabled=true;clearSampleButton.textContent='Clearing sample data…';
+    try{
+      const result=await api('/api/admin/sample-data/clear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmation:'CLEAR TEST DATA'})});
+      sampleConfirmation.value='';
+      await refresh();
+      await loadSampleDataSummary();
+      await loadAssignments();
+      await loadAudit();
+      msg($('#sampleDataMsg'),`Cleanup complete. Removed ${result.deleted.submissions} submission(s), ${result.deleted.participants} participant(s) and ${result.deleted.files} artwork file(s).${result.fileCleanupFailures?` ${result.fileCleanupFailures} file(s) could not be removed from storage; see deployment logs.`:''}`);
+    }catch(e){msg($('#sampleDataMsg'),e.message,true)}
+    finally{clearSampleButton.textContent='Clear sample data';clearSampleButton.disabled=sampleConfirmation.value.trim()!=='CLEAR TEST DATA'}
+  });
+}
+
 $('#judgeForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;try{await api('/api/admin/judges',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});form.reset();msg($('#judgeMsg'),'Judge account created.');await loadJudges()}catch(x){msg($('#judgeMsg'),x.message,true)}};
 async function loadJudges(){const d=await api('/api/admin/judges');allJudges=d.judges;$('#judgeList').innerHTML='<div class="judge-list-heading"><h3>Current judges</h3><span>'+d.judges.length+' authorised</span></div><div class="judge-list">'+(d.judges.length?d.judges.map(x=>`<div class="judge-row"><div class="judge-person"><span class="judge-avatar">${esc(String(x.display_name||'J').trim().charAt(0).toUpperCase())}</span><span class="judge-person-copy"><strong>${esc(x.display_name)}</strong><small>${esc(x.email)}</small></span></div><span class="judge-status ${x.active?'is-active':'is-inactive'}">${x.active?'Active':'Inactive'}</span></div>`).join(''):'<p class="muted judge-empty">No judge accounts have been created yet.</p>')+'</div>';$('#assignmentJudge').innerHTML='<option value="">Choose a judge</option>'+d.judges.filter(x=>x.active).map(x=>`<option value="${esc(x.id)}">${esc(x.display_name)} · ${esc(x.email)}</option>`).join('')}
 async function loadAssignments(){const [d,s]=await Promise.all([api('/api/admin/assignments'),api('/api/admin/submissions')]);$('#assignmentSubmission').innerHTML='<option value="">Choose an active submission</option>'+s.submissions.filter(x=>x.status!=='withdrawn').map(x=>`<option value="${esc(x.id)}">${esc(x.reference_code)} · ${esc(x.title)}</option>`).join('');const list=d.assignments;$('#assignmentList')?.remove();const el=document.createElement('div');el.id='assignmentList';el.className='assignment-list';el.innerHTML='<div class="judge-list-heading"><h3>Current assignments</h3><span>'+list.length+' active records</span></div><div class="assignment-rows">'+(list.length?list.map(a=>`<div class="assignment-row"><span class="assignment-copy"><strong>${esc(a.reference_code)} · ${esc(a.title)}</strong><small>${esc(a.judge_name)} <i>·</i> ${esc(a.status.replaceAll('_',' '))}</small></span><button class="btn outline small" data-remove="${esc(a.id)}">Remove</button></div>`).join(''):'<p class="muted judge-empty">No judge assignments yet.</p>')+'</div>';$('#judgeList').after(el);el.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this judge assignment?'))return;try{await api('/api/admin/assignments/'+encodeURIComponent(b.dataset.remove),{method:'DELETE'});await loadAssignments();await loadAudit()}catch(e){alert(e.message)}})}

@@ -1113,3 +1113,29 @@ body.admin{
   .admin .tabs{height:37px!important;min-height:37px!important}
   .admin .tabs button{height:34px!important;min-height:34px!important;padding:4px 9px!important}
 }
+
+
+
+/* Super Admin-only sample-data reset controls. */
+.admin .sample-data-section{margin-top:22px;border:1px solid #efd7d7!important;background:linear-gradient(180deg,#fff 0%,#fffafa 100%)!important}
+.admin .sample-danger-icon{background:#fff0f0!important;color:#b64d4d!important}
+.admin .sample-data-warning{display:grid;gap:5px;padding:12px 14px;border:1px solid #f0dada;border-radius:9px;background:#fff8f8;color:#8d5555;font-size:10px;line-height:1.5}
+.admin .sample-data-warning strong{color:#a34444;font-size:10px}
+.admin .sample-data-warning span{color:#916d6d;font-size:9px}
+.admin .sample-data-counts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:14px 0}
+.admin .sample-data-count{display:grid;gap:4px;padding:11px;border:1px solid #edf0f3;border-radius:8px;background:#fff}
+.admin .sample-data-count strong{color:#294b65;font:800 18px Manrope,sans-serif}
+.admin .sample-data-count span{color:#8494a2;font-size:8px;line-height:1.3}
+.admin .sample-data-controls{display:flex;align-items:flex-end;gap:14px;margin-top:13px}
+.admin .sample-data-controls .settings-field{flex:1;max-width:420px}
+.admin .sample-data-controls .settings-field strong{color:#a34444;letter-spacing:.04em}
+.admin .sample-data-controls input{text-transform:uppercase}
+.admin .danger-button{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:42px;padding:10px 16px;border:1px solid #b94f4f;border-radius:8px;background:#a94343;color:#fff;font:700 10px Manrope,sans-serif;cursor:pointer}
+.admin .danger-button:hover:not(:disabled){background:#913737}
+.admin .danger-button:disabled{opacity:.45;cursor:not-allowed}
+.admin .danger-button b{font-size:17px;font-weight:500}
+.admin .sample-data-message{display:block;min-height:16px;margin-top:10px;color:#397d5b;font-size:9px}
+.admin .sample-data-message.error{color:#b14d4d}
+.admin .sample-data-footnote{margin:3px 0 0!important;color:#929eaa!important;font-size:8px!important;line-height:1.5}
+@media(max-width:900px){.admin .sample-data-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.admin .sample-data-controls{align-items:stretch;flex-direction:column}.admin .sample-data-controls .settings-field{max-width:none}.admin .danger-button{width:100%}.admin .sample-data-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
