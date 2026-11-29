@@ -1362,3 +1362,64 @@ body.admin{
   .reviewer-nav #reviewerIdentity{max-width:118px}
   .reviewer-identity-email{max-width:112px;overflow:hidden;text-overflow:ellipsis}
 }
+
+
+
+/* Reviewer identity: name and role only; no email or Active indicator. */
+#reviewerIdentity{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.reviewer-identity-email,
+.reviewer-identity-status{display:none!important}
+.reviewer-identity-role{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:25px;
+  padding:5px 10px;
+  border:1px solid #d7e5ef;
+  border-radius:999px;
+  background:#edf4f8;
+  color:#315c79;
+  font:700 9px/1 Manrope,sans-serif;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+
+/* Cards show only this reviewer's submitted star score. Unrated entries stay clean. */
+.reviewer-card-meta{
+  min-height:25px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+}
+.reviewer-card-own-rating{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:25px;
+  padding:5px 10px;
+  border:1px solid #f0dfb8;
+  border-radius:999px;
+  background:#fff8e9;
+  color:#93610f;
+  font:800 10px/1 Manrope,sans-serif;
+  letter-spacing:.015em;
+  white-space:nowrap;
+}
+.reviewer-card-rating-placeholder{
+  display:block;
+  min-height:25px;
+  width:1px;
+}
+@media(max-width:760px){
+  #reviewerIdentity{gap:7px}
+  .reviewer-identity-role{font-size:8px;padding:4px 8px;min-height:22px}
+}
+@media(max-width:480px){
+  #reviewerIdentity{max-width:none}
+  .reviewer-identity-name{max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
