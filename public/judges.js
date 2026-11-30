@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
-let token=localStorage.getItem('mka50judge'),allEntries=[],activeEntry=null,reviewerId=null,entryPage=1,galleryFilter='all';
+let token=localStorage.getItem('mka50judge'),allEntries=[],activeEntry=null,activeEntryIndex=-1,reviewerId=null,entryPage=1,galleryFilter='all';
 const ENTRIES_PER_PAGE=250;
-try{if(token){const payload=JSON.parse(atob(token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')));reviewerId=payload.sub||null}}catch{}
+try{if(token){const part=token.split('.')[0];const payload=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-part.length%4)%4)));reviewerId=payload.sub||null}}catch{}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(el,t,e=false)=>{el.textContent=t;el.classList.toggle('error',e)};
 function setReviewerIdentity(user){
@@ -11,7 +11,7 @@ function setReviewerIdentity(user){
  el.innerHTML=`<span class="reviewer-identity-name">${esc(name)}</span><span class="reviewer-identity-role">Reviewer</span>`;
  el.title=`${name} · Reviewer`;
 }
-async function api(p,o={}){const headers={...(o.headers||{}),...(token?{authorization:'Bearer '+token}:{}),'cache-control':'no-cache'};const r=await fetch(p,{...o,headers,cache:'no-store'}),d=r.headers.get('content-type')?.includes('application/json')?await r.json():await r.text();if(!r.ok){const error=new Error(d?.error||'Request failed');error.status=r.status;throw error}return d}
+async function api(p,o={}){o.headers={...(o.headers||{}),...(token?{authorization:'Bearer '+token}:{})};const r=await fetch(p,o),d=r.headers.get('content-type')?.includes('application/json')?await r.json():await r.text();if(!r.ok){const error=new Error(d?.error||'Request failed');error.status=r.status;throw error}return d}
 function logout(){token=null;localStorage.removeItem('mka50judge');$('#reviewerIdentity').textContent='Reviewer access';$('#reviewerIdentity').removeAttribute('title');$('#judgeLogin').classList.remove('hidden');$('#judgeArea').classList.add('hidden');$('#reviewerNav').classList.add('hidden');$('#reviewDialog').close()}
 $('#judgeLogout').onclick=logout;
 $('#toggleJudgePassword').onclick=()=>{const f=$('#judgePassword'),show=f.type==='password';f.type=show?'text':'password';$('#toggleJudgePassword').textContent=show?'Hide':'Show'};
@@ -66,7 +66,8 @@ function renderShared(x){
  if(x.revisions?.length)$('#sharedReviews').innerHTML+=`<details class="reviewer-history"><summary>View rating change history (${x.revisions.length})</summary>${x.revisions.map(r=>`<p><b>${esc(r.reviewer_name||'Reviewer')}</b> · Previous rating ${Math.round(Number(r.previous_total_score)/20)}/5<br>${esc(r.reason)}</p>`).join('')}</details>`;
 }
 function openReview(id){
- activeEntry=allEntries.find(x=>x.id===id);if(!activeEntry)return;
+ activeEntryIndex=allEntries.findIndex(x=>String(x.id)===String(id));
+ activeEntry=activeEntryIndex>=0?allEntries[activeEntryIndex]:null;if(!activeEntry)return;
  const x=activeEntry,own=ownReview(x),any=hasAnyReview(x);
  $('#dialogReference').textContent=x.reference_code;
  $('#detailReference').textContent=x.reference_code;
@@ -91,54 +92,46 @@ function openReview(id){
  $('#contestantFeedbackState').textContent=x.my_feedback?.visibility==='published'?'Previously published · You can update it':'Not yet shared';
  msg($('#reviewSaveMsg'),'');msg($('#contestantFeedbackMsg'),'');
  renderStarPicker(own?ratingFromReview(own):0);
- $('#reviewDialog').showModal();updateEntryNavigation();
+ const dialog=$('#reviewDialog');
+ if(!dialog.open)dialog.showModal();
+ updateEntryNavigation();
 }
-function updateEntryNavigation(){const i=allEntries.findIndex(x=>x.id===activeEntry?.id),prev=$('#previousEntry'),next=$('#nextEntry');$('#entryPosition').textContent=i>=0?`Entry ${i+1} of ${allEntries.length}`:'';prev.disabled=i<=0;next.disabled=i<0||i>=allEntries.length-1}
-function moveEntry(delta){const i=allEntries.findIndex(x=>x.id===activeEntry?.id),target=allEntries[i+delta];if(target)openReview(target.id)}
-$('#previousEntry').onclick=()=>moveEntry(-1);$('#nextEntry').onclick=()=>moveEntry(1);
+function updateEntryNavigation(){if(activeEntryIndex<0||String(allEntries[activeEntryIndex]?.id)!==String(activeEntry?.id))activeEntryIndex=allEntries.findIndex(x=>String(x.id)===String(activeEntry?.id));const i=activeEntryIndex,prev=$('#previousEntry'),next=$('#nextEntry');$('#entryPosition').textContent=i>=0?`Entry ${i+1} of ${allEntries.length}`:'';prev.disabled=i<=0;next.disabled=i<0||i>=allEntries.length-1}
+function moveEntry(delta){updateEntryNavigation();const targetIndex=activeEntryIndex+delta;if(activeEntryIndex<0||targetIndex<0||targetIndex>=allEntries.length)return;const target=allEntries[targetIndex];if(!target)return;openReview(target.id);updateEntryNavigation()}
+$('#previousEntry').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();moveEntry(-1)});$('#nextEntry').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();moveEntry(1)});
 document.addEventListener('keydown',e=>{if(!$('#reviewDialog').open)return;if(e.key==='ArrowLeft')moveEntry(-1);if(e.key==='ArrowRight')moveEntry(1)});
 $('#dialogClose').onclick=()=>$('#reviewDialog').close();$('#reviewDialog').addEventListener('click',e=>{if(e.target===$('#reviewDialog'))$('#reviewDialog').close()});
 $('#rejectEntryBtn').onclick=async()=>{if(!activeEntry)return;const rejected=!Number(activeEntry.my_rejection);if(rejected&&!confirm('Reject this entry? Other reviewers will see that it has been rejected. You can withdraw your rejection later.'))return;const b=$('#rejectEntryBtn');b.disabled=true;const old=b.textContent;b.textContent=rejected?'Rejecting…':'Updating…';try{const r=await api('/api/judge/rejection',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({submissionId:activeEntry.id,rejected})});activeEntry.my_rejection=rejected?1:0;activeEntry.is_rejected=r.isRejected?1:0;activeEntry.rejection_count=Number(r.rejectionCount||0);allEntries=allEntries.map(x=>x.id===activeEntry.id?activeEntry:x);$('#rejectEntryBtn').textContent=rejected?'Withdraw my rejection':'Reject this work';$('#rejectEntryBtn').classList.toggle('is-rejected',rejected);$('#rejectEntryState').textContent=activeEntry.is_rejected?`Rejected by ${activeEntry.rejection_count} reviewer(s)`:'Not rejected';renderGallery()}catch(err){alert(err.message);b.textContent=old}finally{b.disabled=false}};
 $('#reviewForm').onsubmit=async e=>{
  e.preventDefault();
- const f=e.currentTarget,b=f.querySelector('button[type=submit]'),rating=Number($('#overallRating').value),reason=f.elements.overwriteReason.value.trim();
- const data={submissionId:f.elements.submissionId.value,comments:'',reviewReason:reason,overwriteReason:reason};
+ const f=e.currentTarget,b=f.querySelector('button[type=submit]'),rating=Number($('#overallRating').value),reason=f.elements.overwriteReason.value.trim(),submissionId=f.elements.submissionId.value;
+ if(!submissionId||!activeEntry||String(activeEntry.id)!==String(submissionId)){msg($('#reviewSaveMsg'),'The selected entry could not be identified. Close this window and open the entry again.',true);return}
  if(!Number.isInteger(rating)||rating<1||rating>5){msg($('#reviewSaveMsg'),'Please select an overall rating from 1 to 5 stars.',true);return}
  if(hasAnyReview(activeEntry)&&!reason){msg($('#reviewSaveMsg'),'Please explain why you are adding or updating an assessment for an already-reviewed entry.',true);return}
- /* Keep the legacy weighted score fields compatible with the existing evaluations table. */
+ const data={submissionId,comments:'',reviewReason:reason,overwriteReason:reason};
  criteria.forEach(k=>data[k]=rating*20);
- b.disabled=true;b.textContent='Saving…';
+ b.disabled=true;b.textContent='Saving…';msg($('#reviewSaveMsg'),'Saving your assessment…');
  try{
   const saved=await api('/api/judge/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
-  const current=allEntries.find(x=>x.id===data.submissionId)||activeEntry;
-  if(current){
-   const savedReview={judge_id:saved.judgeId||reviewerId,total_score:Number(saved.total??rating*20),comments:'',review_reason:reason||null,overwrite_reason:reason||null,reviewer_name:current.my_review?.reviewer_name||'You'};
-   const otherReviews=(current.reviews||[]).filter(r=>r.judge_id!==savedReview.judge_id);
-   current.reviews=[...otherReviews,savedReview];
-   current.my_review=savedReview;
-   current.average_score=Number(saved.averageScore??(current.reviews.reduce((sum,r)=>sum+Number(r.total_score||0),0)/current.reviews.length));
-   allEntries=allEntries.map(x=>x.id===current.id?current:x);
-   activeEntry=current;
-   renderGallery();renderShared(current);
-   $('#dialogStatus').textContent=renderSharedSummary(current);
-   $('#scoreHeading').textContent='Update your rating';
-   $('#overwriteWrap').classList.toggle('hidden',!hasAnyReview(current));
-   $('#reviewReasonLabel').textContent='Reason for updating your previous rating';
-   $('#reviewReasonHelp').textContent='Required when changing your previous rating. Previous scores are retained in the review history.';
-   f.elements.overwriteReason.value='';
-   renderStarPicker(rating);
-   updateEntryNavigation();
-  }
-  msg($('#reviewSaveMsg'),'Your assessment has been saved and shared with the reviewer team.');
-  // Reconcile with the database without making the successful save depend on this refresh.
+  const judgeId=saved.judgeId||reviewerId;
+  if(!judgeId)throw new Error('The rating was accepted but the reviewer identity could not be confirmed. Please refresh and sign in again.');
+  const existing=(activeEntry.reviews||[]).filter(r=>String(r.judge_id)!==String(judgeId));
+  const identityName=$('#reviewerIdentity')?.querySelector('.reviewer-identity-name')?.textContent||'Reviewer';
+  const review={submission_id:submissionId,judge_id:judgeId,reviewer_name:identityName,originality:rating*20,relevance:rating*20,symbolism:rating*20,visual_quality:rating*20,versatility:rating*20,comments:'',total_score:Number(saved.total??rating*20),review_reason:reason||null,overwrite_reason:reason||null,submitted_at:new Date().toISOString()};
+  activeEntry.reviews=[...existing,review];activeEntry.my_review=review;
+  activeEntry.average_score=activeEntry.reviews.reduce((sum,r)=>sum+Number(r.total_score||0),0)/activeEntry.reviews.length;
+  allEntries=allEntries.map(x=>String(x.id)===String(submissionId)?activeEntry:x);reviewerId=judgeId;
+  renderGallery();renderShared(activeEntry);$('#dialogStatus').textContent=renderSharedSummary(activeEntry);
+  $('#scoreHeading').textContent='Update your rating';$('#overwriteWrap').classList.remove('hidden');
+  $('#reviewReasonLabel').textContent='Reason for updating your previous rating';
+  $('#reviewReasonHelp').textContent='Required when changing your previous rating. Previous scores are retained in the review history.';
+  f.elements.overwriteReason.value='';renderStarPicker(rating);
+  msg($('#reviewSaveMsg'),'Your assessment has been saved and shared with the reviewer team.');updateEntryNavigation();
   try{
-   const fresh=await api('/api/judge/entries');
-   allEntries=fresh.entries||[];
-   activeEntry=allEntries.find(x=>x.id===data.submissionId)||current||activeEntry;
-   renderGallery();
-   if(activeEntry){renderShared(activeEntry);$('#dialogStatus').textContent=renderSharedSummary(activeEntry);renderStarPicker(rating);updateEntryNavigation()}
-  }catch(refreshError){/* Keep the confirmed saved rating visible when a follow-up refresh is unavailable. */}
- }catch(err){msg($('#reviewSaveMsg'),err.message||'The rating could not be saved. Please try again.',true)}
+   const fresh=await api('/api/judge/entries'),refreshed=fresh.entries||[],latest=refreshed.find(x=>String(x.id)===String(submissionId));
+   if(latest){allEntries=refreshed;activeEntry=latest;activeEntryIndex=allEntries.findIndex(x=>String(x.id)===String(submissionId));renderGallery();renderShared(activeEntry);$('#dialogStatus').textContent=renderSharedSummary(activeEntry);renderStarPicker(rating);updateEntryNavigation()}
+  }catch(refreshError){console.warn('Assessment saved; shared list refresh deferred:',refreshError)}
+ }catch(err){console.error('Reviewer rating save failed:',err);msg($('#reviewSaveMsg'),err.message||'The rating could not be saved. Please try again.',true)}
  finally{b.disabled=false;b.textContent=hasMyReview(activeEntry)?'Update rating':'Save rating'}
 };
 $('#contestantFeedbackForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]'),message=f.elements.message.value.trim();if(!message){msg($('#contestantFeedbackMsg'),'No comment entered. Your rating can be saved without contestant feedback.');return}b.disabled=true;b.textContent='Publishing…';try{const r=await api('/api/judge/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({submissionId:activeEntry.id,message,publish:true})});msg($('#contestantFeedbackMsg'),r.emailSent?'Feedback published and email notification sent.':'Feedback published.');$('#contestantFeedbackState').textContent='Published to contestant'}catch(err){msg($('#contestantFeedbackMsg'),err.message,true)}finally{b.disabled=false;b.textContent='Publish feedback'}};

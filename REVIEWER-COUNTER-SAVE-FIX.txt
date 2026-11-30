@@ -1,0 +1,16 @@
+MKA Ghana @50 reviewer fix
+
+Replace these files in the project:
+- public/judges.js
+- public/judges.html
+- src/worker.js
+
+Changes:
+- Decode reviewer identity from the first segment of this project's body.signature token format.
+- Track the active entry index explicitly and update the footer counter after navigation.
+- Keep the open entry and counter intact after saving a rating.
+- Update the visible reviewer assessment list immediately after a successful save, then refresh shared data in the background.
+- Display API/database errors in the Save rating message area.
+- Bump the judges.js cache version.
+
+No database migration is included.
