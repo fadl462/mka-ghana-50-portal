@@ -1,0 +1,14 @@
+MKA GHANA @50 — ONE-TIME SAMPLE DATA CLEANUP
+
+1. Deploy the included updated files to the existing Cloudflare Worker project.
+2. Sign in to the Admin Command Centre at /admin using the Super Admin account.
+3. In the same browser, open /launch-reset. This is a separate, unlinked one-time utility; the Competition data management section has been removed from the admin portal.
+4. Review the record counts. The operation removes ALL current participants and submissions, their artwork files, evaluations, reviewer feedback/rejections, assignments and likes. It preserves administrator/judge/reviewer accounts and competition settings.
+5. Type BEGIN OFFICIAL COMPETITION and confirm. The endpoint is Super Admin-only and permanently locks itself after one successful cleanup.
+6. Return to /admin. The competition status will be OPEN.
+
+REFERENCE NUMBERS
+The current system does not use a sequential counter. It generates each reference from the submission timestamp plus a random suffix. There is no old counter to reset; after cleanup, the next submission automatically receives a fresh reference.
+
+IMPORTANT
+This package changes the application but does not itself connect to or delete data from your live Cloudflare D1/R2 resources. The cleanup runs only when the Super Admin completes step 5 after deployment. Do not run it if any current submissions are genuine and must be retained.

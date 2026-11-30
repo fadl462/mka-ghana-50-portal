@@ -85,6 +85,48 @@ if(p==='/api/judge/session'&&req.method==='POST'){
  const refreshed={sub:active.id,email:active.email,name:active.display_name,role:active.role,exp:Date.now()+2592000000};
  return json({token:await tokenSign(refreshed,env.SESSION_SECRET),user:{sub:active.id,email:active.email,name:active.display_name,role:active.role}});
 }
+if(p==='/api/admin/launch-cleanup/summary'&&req.method==='GET'){
+ if(user.role!=='super_admin')return fail('Only the super administrator can prepare the official launch cleanup.',403);
+ const completed=await env.DB.prepare("SELECT value FROM competition_settings WHERE key='launch_cleanup_completed'").first();
+ const count=async table=>Number((await env.DB.prepare(`SELECT COUNT(*) n FROM ${table}`).first())?.n||0);
+ let files=0,cursor;
+ do{const page=await env.FILES.list({prefix:'submissions/',limit:1000,...(cursor?{cursor}:{})});files+=(page.objects||[]).length;cursor=page.truncated?page.cursor:undefined}while(cursor);
+ const counts={participants:await count('participants'),submissions:await count('submissions'),evaluations:await count('evaluations'),assignments:await count('judge_assignments'),feedback:await count('reviewer_feedback'),rejections:await count('reviewer_rejections'),likes:await count('submission_likes'),files};
+ return json({counts,hasData:Object.values(counts).some(v=>v>0),completed:completed?.value==='true'});
+}
+if(p==='/api/admin/launch-cleanup'&&req.method==='POST'){
+ if(user.role!=='super_admin')return fail('Only the super administrator can perform the official launch cleanup.',403);
+ const b=await req.json().catch(()=>({}));
+ if(b.confirmation!=='BEGIN OFFICIAL COMPETITION')return fail('Type BEGIN OFFICIAL COMPETITION exactly to confirm this one-time cleanup.');
+ const completed=await env.DB.prepare("SELECT value FROM competition_settings WHERE key='launch_cleanup_completed'").first();
+ if(completed?.value==='true')return fail('The launch cleanup has already been completed. No records were changed.',409);
+ const count=async table=>Number((await env.DB.prepare(`SELECT COUNT(*) n FROM ${table}`).first())?.n||0);
+ const deleted={participants:await count('participants'),submissions:await count('submissions'),evaluations:await count('evaluations'),assignments:await count('judge_assignments'),feedback:await count('reviewer_feedback'),rejections:await count('reviewer_rejections'),likes:await count('submission_likes')};
+ // Remove all artwork objects belonging to submissions before removing their database records.
+ let files=0,cursor;
+ do{
+  const page=await env.FILES.list({prefix:'submissions/',limit:1000,...(cursor?{cursor}:{})});
+  const keys=(page.objects||[]).map(o=>o.key);
+  if(keys.length){await env.FILES.delete(keys);files+=keys.length;}
+  cursor=page.truncated?page.cursor:undefined;
+ }while(cursor);
+ await env.DB.batch([
+  env.DB.prepare('DELETE FROM reviewer_assessment_revisions'),
+  env.DB.prepare('DELETE FROM reviewer_feedback'),
+  env.DB.prepare('DELETE FROM reviewer_rejections'),
+  env.DB.prepare('DELETE FROM evaluations'),
+  env.DB.prepare('DELETE FROM judge_assignments'),
+  env.DB.prepare('DELETE FROM submission_likes'),
+  env.DB.prepare('DELETE FROM submissions'),
+  env.DB.prepare('DELETE FROM participants'),
+  env.DB.prepare("DELETE FROM audit_logs WHERE entity_type IN ('submission','participant')"),
+  env.DB.prepare("INSERT INTO competition_settings(key,value,updated_at) VALUES('competition_status','open',CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value='open',updated_at=CURRENT_TIMESTAMP"),
+  env.DB.prepare("INSERT INTO competition_settings(key,value,updated_at) VALUES('submission_open','true',CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value='true',updated_at=CURRENT_TIMESTAMP"),
+  env.DB.prepare("INSERT INTO competition_settings(key,value,updated_at) VALUES('launch_cleanup_completed','true',CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value='true',updated_at=CURRENT_TIMESTAMP"),
+  env.DB.prepare('INSERT INTO audit_logs(id,actor_id,action,entity_type,details) VALUES(?,?,?,?,?)').bind(uid(),user.sub,'official_launch_cleanup','system',`One-time launch cleanup completed. Removed ${deleted.participants} participant(s), ${deleted.submissions} submission(s), ${deleted.evaluations} evaluation(s), ${files} artwork file(s).`)
+ ]);
+ return json({ok:true,deleted:{...deleted,files},competitionStatus:'open',cleanupCompleted:true});
+}
 if(p==='/api/admin/me')return json({user:{name:user.name,email:user.email,role:user.role}});
 if(p==='/api/admin/overview'){const q=async sql=>(await env.DB.prepare(sql).first()).n;return json({participants:await q("SELECT COUNT(*) n FROM participants WHERE lower(trim(COALESCE(tanzeem,''))) IN ('khuddam','atfal')"),submissions:await q(`SELECT COUNT(*) n FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM}`),pending:await q(`SELECT COUNT(*) n FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM} AND s.status IN ('received','under_review')`),shortlisted:await q(`SELECT COUNT(*) n FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM} AND s.status='shortlisted'`),evaluations:await q(`SELECT COUNT(*) n FROM evaluations e JOIN submissions s ON s.id=e.submission_id JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM}`),withdrawn:await q(`SELECT COUNT(*) n FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM} AND s.status='withdrawn'`)})}
 if(p==='/api/admin/submissions'){const r=await env.DB.prepare(`SELECT s.*,p.full_name,p.email,p.phone,p.region,COALESCE(p.tanzeem,p.category) AS category,p.guardian_name,p.guardian_phone FROM submissions s JOIN participants p ON p.id=s.participant_id WHERE ${ELIGIBLE_TANZEEM} ORDER BY s.created_at DESC`).all();return json({submissions:r.results})}
@@ -161,7 +203,7 @@ async function servePage(path,env){
 export default {async fetch(req,env){
   const u=new URL(req.url),p=u.pathname.replace(/\/$/,'')||'/';
   if(p.startsWith('/api/')){try{return await api(req,env)}catch(e){console.error(e);return fail('Unexpected server error.',500)}}
-  const pages={'/':'/information.html','/index.html':'/information.html','/information':'/information.html','/submit':'/index.html','/admin':'/admin.html','/judges':'/judges.html','/reviewer':'/judges.html','/entries':'/entries.html','/track':'/track.html'};
+  const pages={'/':'/information.html','/index.html':'/information.html','/information':'/information.html','/submit':'/index.html','/admin':'/admin.html','/judges':'/judges.html','/reviewer':'/judges.html','/entries':'/entries.html','/track':'/track.html','/launch-reset':'/launch-reset.html'};
   if(pages[p]&&['GET','HEAD'].includes(req.method))return servePage(pages[p],env);
   return env.ASSETS.fetch(req);
 }};
