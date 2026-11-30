@@ -1,0 +1,17 @@
+MKA GHANA @50 — SEQUENTIAL REFERENCE NUMBER PATCH
+
+Files in this patch are arranged using the paths from the project root.
+
+1. Replace worker.js at the project root.
+2. Replace src/worker.js.
+3. Replace public/track.html.
+4. Add migrations/0012_sequential_submission_references.sql.
+
+The active Cloudflare Worker entry point in wrangler.toml is src/worker.js.
+The D1 sequence table was already created in the Cloudflare dashboard during this session, so no terminal command is required for the current live database.
+
+After committing the file changes to the connected GitHub branch, allow Cloudflare Pages/Workers to complete its connected deployment.
+
+New submissions receive #001, #002, #003, and so on. The generated reference is saved once in submissions.reference_code and all public, reviewer, admin, tracking, and export views read that same stored value.
+
+Existing submissions with the previous MKA50-2027-... reference retain their existing reference. They are not silently renumbered, so any previously issued reference remains valid.
